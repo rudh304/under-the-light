@@ -1,0 +1,1373 @@
+{
+ "bugs": [
+  {
+   "id": "b01",
+   "scene": "s06",
+   "task": "الصفحة لا تُعرض عنوانها في التبويب. أين الخطأ؟",
+   "lines": [
+    "<!DOCTYPE html>",
+    "<html>",
+    "<head>",
+    "</head>",
+    "<body>",
+    "<title>Page Title</title>",
+    "<h1>My First Heading</h1>",
+    "</body>",
+    "</html>"
+   ],
+   "wrongLine": 5,
+   "fixes": [
+    "انقلي <title> إلى داخل <head>",
+    "احذفي <!DOCTYPE html>",
+    "غيّري <title> إلى <h2>"
+   ],
+   "answer": 0,
+   "why": "العنصر <title> مكانه داخل <head>، ويظهر في شريط عنوان المتصفح أو علامة تبويب الصفحة.",
+   "page": 7
+  },
+  {
+   "id": "b02",
+   "scene": "s07",
+   "task": "نريد عرض علامة أقل من (<) كنص. أين الخطأ؟",
+   "lines": [
+    "<p>5 < 8</p>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<p>5 &lt; 8</p>",
+    "<p>5 &gt; 8</p>",
+    "<p>5 &amp; 8</p>"
+   ],
+   "answer": 0,
+   "why": "العلامة < محجوزة في HTML وقد يخلطها المستعرض مع الوسوم، فتُكتب بالكيان &lt; أو &#60;.",
+   "page": 11
+  },
+  {
+   "id": "b03",
+   "scene": "s07",
+   "task": "الرابط يجب أن ينقل إلى العنوان الذي id قيمته section2 في نفس الصفحة. أين الخطأ؟",
+   "lines": [
+    "<a href=\"section2\">Go to Section 2</a>",
+    "<h2 id=\"section2\">Section 2</h2>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<a href=\"#section2\">Go to Section 2</a>",
+    "<a href=\".section2\">Go to Section 2</a>",
+    "<a id=\"#section2\">Go to Section 2</a>"
+   ],
+   "answer": 0,
+   "why": "في href نكتب الرمز # يليه id العنصر.",
+   "page": 15
+  },
+  {
+   "id": "b04",
+   "scene": "s07",
+   "task": "نريد نصًا عريضًا. أين الخطأ؟",
+   "lines": [
+    "<p><i>هذا النص عريض</i></p>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<p><b>هذا النص عريض</b></p>",
+    "<p><sub>هذا النص عريض</sub></p>",
+    "<p><em>هذا النص عريض</em></p>"
+   ],
+   "answer": 0,
+   "why": "<b> و<strong> للعريض، أما <i> و<em> فللمائل.",
+   "page": 13
+  },
+  {
+   "id": "b05",
+   "scene": "s08",
+   "task": "الفيديو يجب أن يظهر بأزرار تحكم. أين الخطأ؟",
+   "lines": [
+    "<video src=\"mov_bbb.mp4\" width=\"300\">",
+    "    Your browser does not support the video tag!",
+    "</video>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<video src=\"mov_bbb.mp4\" width=\"300\" controls>",
+    "<video src=\"mov_bbb.mp4\" width=\"300\" loop>",
+    "<video src=\"mov_bbb.mp4\" width=\"300\" autoplay>"
+   ],
+   "answer": 0,
+   "why": "الخاصية controls تُظهر أزرار التحكم في نافذة الفيديو، وloop للتشغيل المتواصل، وautoplay للتشغيل التلقائي.",
+   "page": 19
+  },
+  {
+   "id": "b06",
+   "scene": "s08",
+   "task": "نريد نصًا بديلًا يظهر إذا لم تُعرض الصورة. أين الخطأ؟",
+   "lines": [
+    "<img src=\"img_chania.jpg\" title=\"Flowers in Chania\" width=\"138\" height=\"115\">"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<img src=\"img_chania.jpg\" alt=\"Flowers in Chania\" width=\"138\" height=\"115\">",
+    "<img alt=\"img_chania.jpg\" src=\"Flowers in Chania\">",
+    "<img src=\"img_chania.jpg\" poster=\"Flowers in Chania\">"
+   ],
+   "answer": 0,
+   "why": "الخاصية alt هي التي تضع النص البديل للصورة.",
+   "page": 18
+  },
+  {
+   "id": "b07",
+   "scene": "s09",
+   "task": "خلايا الصف الأول يجب أن تكون عناوين (عريضة وفي المنتصف). أين الخطأ؟",
+   "lines": [
+    "<table border=\"1\">",
+    "    <tr>",
+    "        <td>ID</td>",
+    "        <td>Name</td>",
+    "    </tr>",
+    "</table>"
+   ],
+   "wrongLine": 2,
+   "fixes": [
+    "        <th>ID</th>  (وكذلك Name)",
+    "        <tr>ID</tr>",
+    "        <caption>ID</caption>"
+   ],
+   "answer": 0,
+   "why": "<th> خلية عنوان تظهر عريضة وفي المنتصف، و<td> خلية بيانات.",
+   "page": 22
+  },
+  {
+   "id": "b08",
+   "scene": "s09",
+   "task": "نريد قائمة مرتبة بأرقام. أين الخطأ؟",
+   "lines": [
+    "<ul>",
+    "    <li>HTML</li>",
+    "    <li>CSS</li>",
+    "</ul>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<ol>  (وإغلاقها </ol>)",
+    "<li>  (وإغلاقها </li>)",
+    "<table>  (وإغلاقها </table>)"
+   ],
+   "answer": 0,
+   "why": "<ol> للقائمة المرتبة التي تظهر رقمًا لكل عنصر، و<ul> للقائمة غير المرتبة.",
+   "page": 24
+  },
+  {
+   "id": "b09",
+   "scene": "s10",
+   "task": "نريد دائرة نصف قطرها 25. أين الخطأ؟",
+   "lines": [
+    "<svg width=\"100\" height=\"100\">",
+    "  <circle cx=\"50\" cy=\"75\" d=\"25\" fill=\"yellow\" />",
+    "</svg>"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "  <circle cx=\"50\" cy=\"75\" r=\"25\" fill=\"yellow\" />",
+    "  <rect cx=\"50\" cy=\"75\" r=\"25\" fill=\"yellow\" />",
+    "  <circle x=\"50\" y=\"75\" width=\"25\" fill=\"yellow\" />"
+   ],
+   "answer": 0,
+   "why": "cx و cy تحدد مركز الدائرة، والخاصية r تحدد نصف قطرها.",
+   "page": 27
+  },
+  {
+   "id": "b10",
+   "scene": "s11",
+   "task": "كلمة المرور يجب ألا تظهر حروفها. أين الخطأ؟",
+   "lines": [
+    "<form action=\"test\" method=\"post\">",
+    "    Password<br>",
+    "    <input type=\"text\"><br>",
+    "    <input type=\"submit\" value=\"Login\">",
+    "</form>"
+   ],
+   "wrongLine": 2,
+   "fixes": [
+    "    <input type=\"password\"><br>",
+    "    <input type=\"email\"><br>",
+    "    <input type=\"hidden\"><br>"
+   ],
+   "answer": 0,
+   "why": "type=\"password\" مربع نص مخصص لكلمة المرور لا يظهر الحرف المدخل ويظهر *.",
+   "page": 30
+  },
+  {
+   "id": "b11",
+   "scene": "s11",
+   "task": "بيانات النموذج حساسة. أين الخطأ؟",
+   "lines": [
+    "<form action=\"test\" method=\"get\">",
+    "    <input type=\"password\">",
+    "    <input type=\"submit\" value=\"Login\">",
+    "</form>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<form action=\"test\" method=\"post\">",
+    "<form method=\"test\" action=\"post\">",
+    "<form action=\"get\" method=\"test\">"
+   ],
+   "answer": 0,
+   "why": "القيمة post أفضل في حال كانت البيانات المرسلة حساسة مثل كلمة المرور.",
+   "page": 29
+  },
+  {
+   "id": "b12",
+   "scene": "s11",
+   "task": "الحقل يجب أن يُرسل قيمته عند الضغط على زر الإرسال. ما الخاصية الناقصة؟",
+   "lines": [
+    "<form action=\"/action_page.php\">",
+    "  <input type=\"text\" id=\"fname\" value=\"John\">",
+    "  <input type=\"submit\" value=\"ارسال\">",
+    "</form>"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "  <input type=\"text\" id=\"fname\" name=\"fname\" value=\"John\">",
+    "  <input type=\"text\" id=\"fname\" placeholder=\"John\">",
+    "  <input type=\"text\" id=\"fname\" required>"
+   ],
+   "answer": 0,
+   "why": "الخاصية name ضرورية حتى يتم إرسال القيمة المدخلة في العنصر عند النقر على زر الإرسال.",
+   "page": 31
+  },
+  {
+   "id": "b13",
+   "scene": "s11",
+   "task": "نريد أن يظهر Fiat مختارًا افتراضيًا. أين الخطأ؟",
+   "lines": [
+    "<select id=\"cars\" name=\"cars\">",
+    "  <option value=\"volvo\">Volvo</option>",
+    "  <option value=\"fiat\" checked>Fiat</option>",
+    "</select>"
+   ],
+   "wrongLine": 2,
+   "fixes": [
+    "  <option value=\"fiat\" selected>Fiat</option>",
+    "  <option value=\"fiat\" required>Fiat</option>",
+    "  <option value=\"fiat\" default>Fiat</option>"
+   ],
+   "answer": 0,
+   "why": "لتحديد خيار ليكون هو الافتراضي نضيف الخاصية selected.",
+   "page": 35
+  },
+  {
+   "id": "b14",
+   "scene": "s12",
+   "task": "ملف CSS الخارجي لا يعمل. أين الخطأ؟",
+   "lines": [
+    "<html>",
+    "    <head>",
+    "    </head>",
+    "    <body>",
+    "        <link rel=\"stylesheet\" href=\"style.css\">",
+    "        <h1>Hello World!</h1>",
+    "    </body>",
+    "</html>"
+   ],
+   "wrongLine": 4,
+   "fixes": [
+    "انقلي <link> إلى داخل <head>",
+    "غيّري <link> إلى <style>",
+    "احذفي rel=\"stylesheet\""
+   ],
+   "answer": 0,
+   "why": "العنصر link الذي يضمّن الملف الخارجي يجب وضعه في العنصر head.",
+   "page": 85
+  },
+  {
+   "id": "b15",
+   "scene": "s12",
+   "task": "الفقرة id قيمتها demo يجب أن تكون زرقاء. أين الخطأ؟",
+   "lines": [
+    "<style>",
+    "    .demo {",
+    "        color: blue;",
+    "    }",
+    "</style>",
+    "<p id=\"demo\">This P is selected.</p>"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "    #demo {",
+    "    demo {",
+    "    *demo {"
+   ],
+   "answer": 0,
+   "why": "لتحديد العنصر عن طريق id نكتب # ويليها قيمة id. والنقطة للكلاس.",
+   "page": 88
+  },
+  {
+   "id": "b16",
+   "scene": "s12",
+   "task": "العنوان يجب أن يكون أزرق في المنتصف بأسلوب Inline. أين الخطأ؟",
+   "lines": [
+    "<h1 style=\"color=blue, text-align=center\">Hello World!</h1>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<h1 style=\"color:blue; text-align:center;\">Hello World!</h1>",
+    "<h1 color=\"blue\" text-align=\"center\">Hello World!</h1>",
+    "<h1 style=\"blue; center;\">Hello World!</h1>"
+   ],
+   "answer": 0,
+   "why": "الخاصية ثم نقطتان ثم القيمة، وفاصلة منقوطة ; بعد كل خاصية.",
+   "page": 83
+  },
+  {
+   "id": "b17",
+   "scene": "s13",
+   "task": "نريد الخط مائلًا. أين الخطأ؟",
+   "lines": [
+    ".italicThick {",
+    "    font-weight: italic;",
+    "}"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "    font-style: italic;",
+    "    font-family: italic;",
+    "    font-size: italic;"
+   ],
+   "answer": 0,
+   "why": "font-style تحدد الميل (italic أو normal)، وfont-weight للعرض (bold أو normal أو رقم).",
+   "page": 91
+  },
+  {
+   "id": "b18",
+   "scene": "s13",
+   "task": "اسم الخط مكون من كلمتين. أين الخطأ؟",
+   "lines": [
+    "h1, p {",
+    "    font-family: Tahoma, Courier New, sans-serif;",
+    "}"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "    font-family: Tahoma, \"Courier New\", sans-serif;",
+    "    font-family: Tahoma; Courier New; sans-serif;",
+    "    font-family: Tahoma-Courier-New;"
+   ],
+   "answer": 0,
+   "why": "إذا كان اسم الخط أكثر من كلمة بينها مسافة يجب وضعه بين علامتي تنصيص.",
+   "page": 89
+  },
+  {
+   "id": "b19",
+   "scene": "s14",
+   "task": "صورة الخلفية يجب أن تتكرر أفقيًا فقط. أين الخطأ؟",
+   "lines": [
+    "body {",
+    "    background-image: url(\"paper.gif\");",
+    "    background-repeat: repeat-y;",
+    "}"
+   ],
+   "wrongLine": 2,
+   "fixes": [
+    "    background-repeat: repeat-x;",
+    "    background-repeat: no-repeat;",
+    "    background-repeat: repeat;"
+   ],
+   "answer": 0,
+   "why": "repeat-x للتكرار أفقيًا فقط، وrepeat-y عموديًا فقط.",
+   "page": 96
+  },
+  {
+   "id": "b20",
+   "scene": "s16",
+   "task": "كود جافاسكريبت لا يُنفذ. أين الخطأ؟",
+   "lines": [
+    "<body>",
+    "  <style type=\"text/javascript\">",
+    "   document.write(\"Hello World!\");",
+    "  </style>",
+    "</body>"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "  <script type=\"text/javascript\">  (وإغلاقها </script>)",
+    "  <js type=\"text/javascript\">",
+    "  <code type=\"text/javascript\">"
+   ],
+   "answer": 0,
+   "why": "يستخدم الوسم <script> لوضع كود جافاسكريبت داخل صفحات HTML.",
+   "page": 48
+  },
+  {
+   "id": "b21",
+   "scene": "s18",
+   "task": "أين الخطأ في الإعلان عن المتغير؟",
+   "lines": [
+    "var 2car = \"Volvo\";",
+    "document.write(2car);"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "var car2 = \"Volvo\";",
+    "var \"2car\" = Volvo;",
+    "2car var = \"Volvo\";"
+   ],
+   "answer": 0,
+   "why": "يجب ألا يبدأ اسم المتغير برقم.",
+   "page": 59
+  },
+  {
+   "id": "b22",
+   "scene": "s18",
+   "task": "أين الخطأ في الإسناد؟",
+   "lines": [
+    "var carName = Volvo;"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "var carName = \"Volvo\";",
+    "var \"carName\" = Volvo;",
+    "carName var = Volvo;"
+   ],
+   "answer": 0,
+   "why": "القيم النصية توضع بين علامات اقتباس.",
+   "page": 60
+  },
+  {
+   "id": "b23",
+   "scene": "s19",
+   "task": "الشرط يجب أن يقارن، لا أن يُسند. أين الخطأ؟",
+   "lines": [
+    "var r = confirm (\"Press a button\");",
+    "if (r = true)   {",
+    "  document.write (\"You pressed OK!\");",
+    "  }"
+   ],
+   "wrongLine": 1,
+   "fixes": [
+    "if (r == true)   {",
+    "if r == true   {",
+    "if (r != true)   {"
+   ],
+   "answer": 0,
+   "why": "== عامل التساوي للمقارنة، أما = فيُسند قيمة.",
+   "page": 69
+  },
+  {
+   "id": "b24",
+   "scene": "s20",
+   "task": "نريد أن تظهر الرسالة عند مرور الماوس على الصورة. أين الخطأ؟",
+   "lines": [
+    "<a href=\"test.jpg\" onclick=\"alert('hello');\">",
+    "<img src=\"test.jpg\">",
+    "</a>"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "<a href=\"test.jpg\" onmouseover=\"alert('hello');\">",
+    "<a href=\"test.jpg\" onload=\"alert('hello');\">",
+    "<a href=\"test.jpg\" onkeypress=\"alert('hello');\">"
+   ],
+   "answer": 0,
+   "why": "onmouseover عند مرور مؤشر الماوس على العنصر، وonclick عند النقر.",
+   "page": 74
+  },
+  {
+   "id": "b25",
+   "scene": "s20",
+   "task": "نافذة الإدخال يجب أن تظهر قيمة افتراضية Harry Potter. أين الخطأ؟",
+   "lines": [
+    "var name=confirm (\"Please enter your name\", \"Harry Potter\");"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "var name=prompt (\"Please enter your name\", \"Harry Potter\");",
+    "var name=alert (\"Please enter your name\", \"Harry Potter\");",
+    "var name=prompt (\"Harry Potter\");"
+   ],
+   "answer": 0,
+   "why": "prompt هي نافذة الإدخال، وشكلها العام prompt(\"sometext\", \"defaultvalue\").",
+   "page": 71
+  },
+  {
+   "id": "b26",
+   "scene": "s21",
+   "task": "الحلقة لا تتوقف أبدًا. أين الخطأ؟",
+   "lines": [
+    "var i = 0;",
+    "while (i <= 5)",
+    " {",
+    " document.write (\"The number is \" + i);",
+    " document.write (\"<br>\");",
+    " }"
+   ],
+   "wrongLine": 5,
+   "fixes": [
+    "أضيفي سطر  i++;  قبل القوس }",
+    "غيّري while إلى if",
+    "احذفي القوس }"
+   ],
+   "answer": 0,
+   "why": "في while تُكتب الزيادة i++ داخل الكتلة، وإلا يبقى i = 0 والشرط متحقق دائمًا.",
+   "page": 77
+  },
+  {
+   "id": "b27",
+   "scene": "s21",
+   "task": "أين الخطأ في صيغة for؟",
+   "lines": [
+    "for (i = 0, i <= 5, i++)",
+    "{",
+    "document.write (\"The number is \" + i);",
+    "}"
+   ],
+   "wrongLine": 0,
+   "fixes": [
+    "for (i = 0; i <= 5; i++)",
+    "for (i = 0: i <= 5: i++)",
+    "for i = 0; i <= 5; i++"
+   ],
+   "answer": 0,
+   "why": "الأجزاء الثلاثة داخل أقواس for مفصولة بالفاصلة المنقوطة (;).",
+   "page": 76
+  }
+ ],
+ "parsons": [
+  {
+   "id": "p01",
+   "scene": "s06",
+   "task": "رتّبي أسطر الصفحة البسيطة:",
+   "lines": [
+    "<!DOCTYPE html>",
+    "<html>",
+    "<head>",
+    "<title>Page Title</title>",
+    "</head>",
+    "<body>",
+    "<h1>My First Heading</h1>",
+    "<p>My first paragraph.</p>",
+    "</body>",
+    "</html>"
+   ],
+   "why": "هيكل الصفحة كما في مثال HTML البسيط.",
+   "page": 7
+  },
+  {
+   "id": "p02",
+   "scene": "s07",
+   "task": "رتّبي الأسطر لعمل رابط داخل الصفحة إلى Section 2:",
+   "lines": [
+    "<a href=\"#section2\">Go to Section 2</a>",
+    "<h2 id=\"section2\">Section 2</h2>"
+   ],
+   "why": "الرابط بـ # يليه id، والعنصر يحمل id نفسه.",
+   "page": 15,
+   "distractors": [
+    "<a href=\"section2\">Go to Section 2</a>"
+   ]
+  },
+  {
+   "id": "p03",
+   "scene": "s09",
+   "task": "رتّبي أسطر الجدول (عنوان، ثم صف عناوين، ثم صف بيانات):",
+   "lines": [
+    "<table border=\"1\">",
+    "    <caption>The align and valign Attributes</caption>",
+    "    <tr>",
+    "        <th>ID</th>",
+    "        <th>Name</th>",
+    "    </tr>",
+    "    <tr>",
+    "        <td>1</td>",
+    "        <td>Mhamad Harmush</td>",
+    "    </tr>",
+    "</table>"
+   ],
+   "why": "<caption> داخل <table>، والصفوف <tr> فيها <th> للعناوين أو <td> للبيانات.",
+   "page": 23
+  },
+  {
+   "id": "p04",
+   "scene": "s09",
+   "task": "رتّبي القائمة المتداخلة (Front-End تحتها HTML و CSS):",
+   "lines": [
+    "<ol>",
+    "    <li>Front-End",
+    "        <ol>",
+    "            <li>HTML</li>",
+    "            <li>CSS</li>",
+    "        </ol>",
+    "    </li>",
+    "    <li>Back-End</li>",
+    "</ol>"
+   ],
+   "why": "القائمة الفرعية تُعرّف داخل العنصر <li> نفسه.",
+   "page": 24
+  },
+  {
+   "id": "p05",
+   "scene": "s11",
+   "task": "رتّبي نموذج تسجيل الدخول:",
+   "lines": [
+    "<form action=\"test\" method=\"post\">",
+    "    Username<br>",
+    "    <input type=\"text\"><br><br>",
+    "    Password<br>",
+    "    <input type=\"password\"><br><br>",
+    "    <input type=\"submit\" value=\"Login\">",
+    "</form>"
+   ],
+   "why": "عناصر النموذج تُكتب كمحتوى للعنصر <form>.",
+   "page": 29
+  },
+  {
+   "id": "p06",
+   "scene": "s11",
+   "task": "رتّبي القائمة المنسدلة:",
+   "lines": [
+    "<select id=\"cars\" name=\"cars\">",
+    "  <option value=\"volvo\">Volvo</option>",
+    "  <option value=\"saab\">Saab</option>",
+    "  <option value=\"fiat\" selected>Fiat</option>",
+    "</select>"
+   ],
+   "why": "<option> يكتب داخل <select>.",
+   "page": 35
+  },
+  {
+   "id": "p07",
+   "scene": "s12",
+   "task": "رتّبي أسطر أسلوب Internal CSS:",
+   "lines": [
+    "<html>",
+    "    <head>",
+    "        <style>",
+    "            h1 {",
+    "                color: blue;",
+    "                text-align: center;",
+    "            }",
+    "        </style>",
+    "    </head>",
+    "    <body>",
+    "        <h1>Hello World!</h1>",
+    "    </body>",
+    "</html>"
+   ],
+   "why": "العنصر <style> وبداخله خصائص CSS للعناصر.",
+   "page": 84
+  },
+  {
+   "id": "p08",
+   "scene": "s12",
+   "task": "رتّبي قاعدة الكلاس center:",
+   "lines": [
+    ".center {",
+    "    color: red;",
+    "    text-align: center;",
+    "}"
+   ],
+   "why": "نقطة ثم اسم الكلاس، والخصائص بين القوسين.",
+   "page": 87,
+   "distractors": [
+    "#center {"
+   ]
+  },
+  {
+   "id": "p09",
+   "scene": "s14",
+   "task": "رتّبي قاعدة الخلفية بصورتين:",
+   "lines": [
+    "body {",
+    "    background-image:url(\"img_tree.gif\"), url(\"paper.gif\");",
+    "    background-repeat: no-repeat, repeat;",
+    "}"
+   ],
+   "why": "مثال خصائص الخلفيات.",
+   "page": 96
+  },
+  {
+   "id": "p10",
+   "scene": "s16",
+   "task": "رتّبي أسطر طباعة Hello World! بجافاسكريبت:",
+   "lines": [
+    "<html>",
+    " <body>",
+    "  <script type=\"text/javascript\">",
+    "   document.write(\"Hello World!\");",
+    "  </script>",
+    " </body>",
+    "</html>"
+   ],
+   "why": "الكود يوضع بين وسمي البداية والإغلاق للعنصر script.",
+   "page": 48
+  },
+  {
+   "id": "p11",
+   "scene": "s16",
+   "task": "رتّبي الكود مع حل المتصفحات القديمة:",
+   "lines": [
+    "  <script type=\"text/javascript\">",
+    "   <!--",
+    "   document.write(\"Hello World!\");",
+    "   //-->",
+    "  </script>"
+   ],
+   "why": "<!-- في بداية الكود و //--> في نهايته.",
+   "page": 51
+  },
+  {
+   "id": "p12",
+   "scene": "s18",
+   "task": "رتّبي الإعلان عن المتغيرين ثم إسناد قيمهما:",
+   "lines": [
+    "var x;",
+    "var carName;",
+    "x = 5;",
+    "carName = \"Volvo\";"
+   ],
+   "why": "نعلن بـ var أولًا ثم نسند القيم.",
+   "page": 60
+  },
+  {
+   "id": "p13",
+   "scene": "s19",
+   "task": "رتّبي جملة if...else:",
+   "lines": [
+    "var d = new Date();",
+    "var time = d.getHours();",
+    "if (time < 10)   {",
+    "  document.write(\"Good morning!\");",
+    "  }",
+    "else   {",
+    "  document.write(\"Good day!\");",
+    "  }"
+   ],
+   "why": "مثال جملة الشرط if ... else.",
+   "page": 66
+  },
+  {
+   "id": "p14",
+   "scene": "s20",
+   "task": "رتّبي كود نافذة التأكيد:",
+   "lines": [
+    "var r = confirm (\"Press a button\");",
+    "if (r == true)   {",
+    "  document.write (\"You pressed OK!\");",
+    "  }",
+    "else",
+    "  {",
+    "  document.write (\"You pressed Cancel!\");",
+    "  }"
+   ],
+   "why": "confirm ترجع true عند OK وfalse عند Cancel.",
+   "page": 69
+  },
+  {
+   "id": "p15",
+   "scene": "s20",
+   "task": "رتّبي كود نافذة الإدخال:",
+   "lines": [
+    "var name=prompt (\"Please enter your name\", \"Harry Potter\");",
+    "if (name!=null && name!=\"\")",
+    "  {",
+    "  document.write(\"Hello \" + name + \"! How are you today?\");",
+    "  }"
+   ],
+   "why": "مثال نافذة الإدخال.",
+   "page": 71
+  },
+  {
+   "id": "p16",
+   "scene": "s21",
+   "task": "رتّبي حلقة for التي تطبع من 0 إلى 5:",
+   "lines": [
+    "var i = 0;",
+    "for (i = 0; i <= 5; i++)",
+    "{",
+    "document.write (\"The number is \" + i);",
+    "document.write (\"<br >\");",
+    "}"
+   ],
+   "why": "مثال جملة التكرار for.",
+   "page": 76
+  },
+  {
+   "id": "p17",
+   "scene": "s21",
+   "task": "رتّبي حلقة while التي تطبع من 0 إلى 5:",
+   "lines": [
+    "var i = 0;",
+    "while (i <= 5)",
+    " {",
+    " document.write (\"The number is \" + i);",
+    " document.write (\"<br>\");",
+    " i++;",
+    " }"
+   ],
+   "why": "الزيادة i++ داخل الكتلة.",
+   "page": 77,
+   "distractors": [
+    "for (i = 0; i <= 5; i++)"
+   ]
+  }
+ ],
+ "live": [
+  {
+   "id": "l01",
+   "scene": "s06",
+   "task": "اكتبي صفحة عنوان تبويبها My Page، وفيها عنوان h1 وفقرة p.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "head title"
+    },
+    {
+     "type": "text",
+     "selector": "title",
+     "equals": "My Page"
+    },
+    {
+     "type": "exists",
+     "selector": "body h1"
+    },
+    {
+     "type": "exists",
+     "selector": "body p"
+    }
+   ],
+   "hint": "<title> داخل <head>، والمحتوى المرئي داخل <body>.",
+   "page": 7,
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n<title>My Page</title>\n</head>\n<body>\n<h1>My First Heading</h1>\n<p>My first paragraph.</p>\n</body>\n</html>"
+  },
+  {
+   "id": "l02",
+   "scene": "s07",
+   "task": "داخل فقرة واحدة: اكتبي كلمة عريضة بـ <b> وكلمة مائلة بـ <i>، وانزلي لسطر جديد بـ <br>.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "p b"
+    },
+    {
+     "type": "exists",
+     "selector": "p i"
+    },
+    {
+     "type": "exists",
+     "selector": "p br"
+    }
+   ],
+   "hint": "الوسوم كما في تنسيق النص والفقرات.",
+   "page": 13,
+   "solution": "<p><b>عريض</b> و <i>مائل</i><br>سطر جديد</p>"
+  },
+  {
+   "id": "l03",
+   "scene": "s07",
+   "task": "اعملي رابطًا ينقل إلى عنصر h2 قيمة id له section2 في نفس الصفحة.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "h2#section2"
+    },
+    {
+     "type": "attr",
+     "selector": "a",
+     "attr": "href",
+     "equals": "#section2"
+    }
+   ],
+   "hint": "href=\"#section2\" و id=\"section2\".",
+   "page": 15,
+   "solution": "<a href=\"#section2\">Go to Section 2</a>\n<h2 id=\"section2\">Section 2</h2>"
+  },
+  {
+   "id": "l04",
+   "scene": "s08",
+   "task": "أضيفي فيديو mov_bbb.mp4 بعرض 300 وأزرار تحكم، وبداخله رسالة لمن لا يدعم المتصفح العنصر.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "attr",
+     "selector": "video",
+     "attr": "src",
+     "equals": "mov_bbb.mp4"
+    },
+    {
+     "type": "attr",
+     "selector": "video",
+     "attr": "width",
+     "equals": "300"
+    },
+    {
+     "type": "hasAttr",
+     "selector": "video",
+     "attr": "controls"
+    },
+    {
+     "type": "textContains",
+     "selector": "video",
+     "value": "support"
+    }
+   ],
+   "hint": "مثال الفيديو: src و width و controls.",
+   "page": 19,
+   "solution": "<video src=\"mov_bbb.mp4\" width=\"300\" controls>\n    Your browser does not support the video tag!\n</video>"
+  },
+  {
+   "id": "l05",
+   "scene": "s09",
+   "task": "اعملي جدولًا بإطار 1 فيه صف عناوين (ID و Name) وصف بيانات واحد.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "attr",
+     "selector": "table",
+     "attr": "border",
+     "equals": "1"
+    },
+    {
+     "type": "count",
+     "selector": "table th",
+     "min": 2
+    },
+    {
+     "type": "count",
+     "selector": "table td",
+     "min": 2
+    },
+    {
+     "type": "count",
+     "selector": "table tr",
+     "min": 2
+    }
+   ],
+   "hint": "<table> ثم <tr> فيها <th>، ثم <tr> فيها <td>.",
+   "page": 23,
+   "solution": "<table border=\"1\">\n  <tr><th>ID</th><th>Name</th></tr>\n  <tr><td>1</td><td>Mhamad Harmush</td></tr>\n</table>"
+  },
+  {
+   "id": "l06",
+   "scene": "s09",
+   "task": "اعملي قائمة غير مرتبة فيها Front-End وBack-End، وتحت Front-End قائمة مرتبة فيها HTML وCSS.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "ul > li > ol"
+    },
+    {
+     "type": "count",
+     "selector": "ul > li",
+     "min": 2
+    },
+    {
+     "type": "count",
+     "selector": "ol > li",
+     "min": 2
+    }
+   ],
+   "hint": "القائمة الفرعية تُعرّف داخل <li> نفسه.",
+   "page": 25,
+   "solution": "<ul>\n  <li>Front-End\n    <ol>\n      <li>HTML</li>\n      <li>CSS</li>\n    </ol>\n  </li>\n  <li>Back-End</li>\n</ul>"
+  },
+  {
+   "id": "l07",
+   "scene": "s10",
+   "task": "ارسمي بـ SVG (100×100) دائرة صفراء مركزها 50,75 ونصف قطرها 25، ومستطيلًا أخضر 100×50.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "attr",
+     "selector": "svg circle",
+     "attr": "r",
+     "equals": "25"
+    },
+    {
+     "type": "attr",
+     "selector": "svg circle",
+     "attr": "fill",
+     "equals": "yellow"
+    },
+    {
+     "type": "attr",
+     "selector": "svg rect",
+     "attr": "fill",
+     "equals": "green"
+    }
+   ],
+   "hint": "cx و cy و r للدائرة، وwidth و height للمستطيل، وfill للون.",
+   "page": 27,
+   "solution": "<svg width=\"100\" height=\"100\">\n  <circle cx=\"50\" cy=\"75\" r=\"25\" fill=\"yellow\" />\n  <rect width=\"100\" height=\"50\" fill=\"green\" />\n</svg>"
+  },
+  {
+   "id": "l08",
+   "scene": "s11",
+   "task": "اعملي نموذجًا method قيمته post، فيه حقل بريد إلكتروني إجباري وزر إرسال.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "attr",
+     "selector": "form",
+     "attr": "method",
+     "equals": "post"
+    },
+    {
+     "type": "attr",
+     "selector": "form input[type=email]",
+     "attr": "type",
+     "equals": "email"
+    },
+    {
+     "type": "hasAttr",
+     "selector": "input[type=email]",
+     "attr": "required"
+    },
+    {
+     "type": "exists",
+     "selector": "form input[type=submit]"
+    }
+   ],
+   "hint": "type=\"email\" و required و type=\"submit\".",
+   "page": 31,
+   "solution": "<form action=\"/action_page.php\" method=\"post\">\n  Enter your email:\n  <input type=\"email\" name=\"email\" required>\n  <input type=\"submit\" value=\"Submit\">\n</form>"
+  },
+  {
+   "id": "l09",
+   "scene": "s11",
+   "task": "أضيفي حقل أرقام أقل قيمة له 1 وأكبر قيمة 5 ويزيد بمقدار 2.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "attr",
+     "selector": "input[type=number]",
+     "attr": "min",
+     "equals": "1"
+    },
+    {
+     "type": "attr",
+     "selector": "input[type=number]",
+     "attr": "max",
+     "equals": "5"
+    },
+    {
+     "type": "attr",
+     "selector": "input[type=number]",
+     "attr": "step",
+     "equals": "2"
+    }
+   ],
+   "hint": "min و max و step.",
+   "page": 34,
+   "solution": "<input type=\"number\" min=\"1\" max=\"5\" step=\"2\">"
+  },
+  {
+   "id": "l10",
+   "scene": "s12",
+   "task": "اجعلي العنوان h1 أزرق وفي المنتصف بأسلوب Internal CSS (العنصر <style>).",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n\n</head>\n<body>\n<h1>Hello World!</h1>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "head style"
+    },
+    {
+     "type": "style",
+     "selector": "h1",
+     "prop": "color",
+     "equals": "rgb(0, 0, 255)"
+    },
+    {
+     "type": "style",
+     "selector": "h1",
+     "prop": "text-align",
+     "equals": "center"
+    },
+    {
+     "type": "noAttr",
+     "selector": "h1",
+     "attr": "style"
+    }
+   ],
+   "hint": "h1 { color: blue; text-align: center; } داخل <style> في <head>.",
+   "page": 84,
+   "solution": "<style>\nh1 {\n    color: blue;\n    text-align: center;\n}\n</style>"
+  },
+  {
+   "id": "l11",
+   "scene": "s12",
+   "task": "لوّني بالأحمر كل عنصر class قيمته center، وبالأزرق العنصر id قيمته demo.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n\n</style>\n</head>\n<body>\n<h1 class=\"center\">H1</h1>\n<p class=\"center\">P</p>\n<p id=\"demo\">Demo</p>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "style",
+     "selector": "h1.center",
+     "prop": "color",
+     "equals": "rgb(255, 0, 0)"
+    },
+    {
+     "type": "style",
+     "selector": "p.center",
+     "prop": "color",
+     "equals": "rgb(255, 0, 0)"
+    },
+    {
+     "type": "style",
+     "selector": "#demo",
+     "prop": "color",
+     "equals": "rgb(0, 0, 255)"
+    }
+   ],
+   "hint": ".center للكلاس و #demo للمعرف.",
+   "page": 88,
+   "solution": ".center { color: red; }\n#demo { color: blue; }"
+  },
+  {
+   "id": "l12",
+   "scene": "s13",
+   "task": "اجعلي الفقرة ذات الكلاس italicThick مائلة وعريضة.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n\n</style>\n</head>\n<body>\n<p class=\"italicThick\">This paragraph is shown in italic Thick style.</p>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "style",
+     "selector": ".italicThick",
+     "prop": "font-style",
+     "equals": "italic"
+    },
+    {
+     "type": "style",
+     "selector": ".italicThick",
+     "prop": "font-weight",
+     "equals": "700"
+    }
+   ],
+   "hint": "font-style: italic; و font-weight: bold;",
+   "page": 91,
+   "solution": ".italicThick {\n    font-style: italic;\n    font-weight: bold;\n}"
+  },
+  {
+   "id": "l13",
+   "scene": "s13",
+   "task": "لوّني الفقرة بـ rgb(255, 99, 71) وخلفيتها بلون اسمه DodgerBlue.",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<p>First paragraph</p>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "style",
+     "selector": "p",
+     "prop": "color",
+     "equals": "rgb(255, 99, 71)"
+    },
+    {
+     "type": "style",
+     "selector": "p",
+     "prop": "background-color",
+     "equals": "rgb(30, 144, 255)"
+    }
+   ],
+   "hint": "color للون العنصر، وbackground-color للخلفية.",
+   "page": 94,
+   "solution": "<p style=\"color:rgb(255, 99, 71); background-color:DodgerBlue;\">First paragraph</p>"
+  },
+  {
+   "id": "l14",
+   "scene": "s14",
+   "task": "اجعلي الصورة تطفو يمينًا، والفقرة في المنتصف بمسافة بادئة 50px.",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<img src=\"paper.gif\">\n<p>The image is floating at the right of the P element.</p>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "style",
+     "selector": "img",
+     "prop": "float",
+     "equals": "right"
+    },
+    {
+     "type": "style",
+     "selector": "p",
+     "prop": "text-align",
+     "equals": "center"
+    },
+    {
+     "type": "style",
+     "selector": "p",
+     "prop": "text-indent",
+     "equals": "50px"
+    }
+   ],
+   "hint": "float: right; و text-align: center; و text-indent: 50px;",
+   "page": 97,
+   "solution": "<img src=\"paper.gif\" style=\"float: right;\"/>\n<p style=\"text-align: center; text-indent: 50px;\">...</p>"
+  },
+  {
+   "id": "l15",
+   "scene": "s14",
+   "task": "لوّني كلمة blue وحدها بالأزرق بـ span، واجعلي مجموعة (عنوان وفقرة) داخل div خلفيته خضراء.",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<p>My mother has blue eyes.</p>\n<h2>London</h2>\n<p>London is the capital city of England.</p>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "style",
+     "selector": "p span",
+     "prop": "color",
+     "equals": "rgb(0, 0, 255)"
+    },
+    {
+     "type": "style",
+     "selector": "div",
+     "prop": "background-color",
+     "equals": "rgb(0, 128, 0)"
+    },
+    {
+     "type": "exists",
+     "selector": "div h2"
+    },
+    {
+     "type": "exists",
+     "selector": "div p"
+    }
+   ],
+   "hint": "span لجزء داخل عنصر، وdiv حاوية لمجموعة عناصر.",
+   "page": 98,
+   "solution": "<p>My mother has <span style=\"color:blue;\">blue</span> eyes.</p>\n<div style=\"background-color:green;\">\n<h2>London</h2>\n<p>London is the capital city of England.</p>\n</div>"
+  },
+  {
+   "id": "l16",
+   "scene": "s16",
+   "task": "اطبعي بجافاسكريبت العنوان <h1>Hello World!</h1> في الصفحة.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "script"
+    },
+    {
+     "type": "text",
+     "selector": "h1",
+     "equals": "Hello World!"
+    }
+   ],
+   "hint": "document.write داخل <script type=\"text/javascript\">.",
+   "page": 49,
+   "solution": "<script type=\"text/javascript\">\n document.write(\"<h1>Hello World!</h1>\");\n</script>"
+  },
+  {
+   "id": "l17",
+   "scene": "s18",
+   "task": "أعلني عن متغير x قيمته 5، ومتغير carName قيمته \"Volvo\"، ثم اطبعي carName.",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\n\n</script>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "jsVar",
+     "name": "x",
+     "equals": 5
+    },
+    {
+     "type": "jsVar",
+     "name": "carName",
+     "equals": "Volvo"
+    },
+    {
+     "type": "bodyTextContains",
+     "value": "Volvo"
+    }
+   ],
+   "hint": "var x = 5; و var carname = \"Volvo\"; ثم document.write.",
+   "page": 60,
+   "solution": "var x = 5;\nvar carName = \"Volvo\";\ndocument.write(carName);"
+  },
+  {
+   "id": "l18",
+   "scene": "s19",
+   "task": "اكتبي if...else: إذا كان المتغير time أقل من 10 اطبعي Good morning! وإلا Good day! (جربي time = 15).",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar time = 15;\n\n</script>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "bodyTextContains",
+     "value": "Good day!"
+    },
+    {
+     "type": "sourceContains",
+     "value": "else"
+    }
+   ],
+   "hint": "if (time < 10) { ... } else { ... }",
+   "page": 66,
+   "solution": "if (time < 10) {\n  document.write(\"Good morning!\");\n}\nelse {\n  document.write(\"Good day!\");\n}"
+  },
+  {
+   "id": "l19",
+   "scene": "s20",
+   "task": "أضيفي زرًا عند النقر عليه بزر الماوس الأيسر تظهر نافذة تنبيه فيها hello.",
+   "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "exists",
+     "selector": "button[onclick], input[onclick]"
+    },
+    {
+     "type": "clickAlert",
+     "selector": "button, input",
+     "value": "hello"
+    }
+   ],
+   "hint": "الحدث onclick يُعرّف في وسم HTML ويستدعي alert.",
+   "page": 73,
+   "solution": "<button onclick=\"alert('hello');\">اضغطي</button>"
+  },
+  {
+   "id": "l20",
+   "scene": "s21",
+   "task": "اطبعي بحلقة for الأسطر The number is 0 حتى The number is 5، كل سطر وحده.",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\n\n</script>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "bodyTextContains",
+     "value": "The number is 0"
+    },
+    {
+     "type": "bodyTextContains",
+     "value": "The number is 5"
+    },
+    {
+     "type": "bodyTextNotContains",
+     "value": "The number is 6"
+    },
+    {
+     "type": "count",
+     "selector": "br",
+     "min": 6
+    },
+    {
+     "type": "sourceContains",
+     "value": "for"
+    }
+   ],
+   "hint": "for (i = 0; i <= 5; i++) و document.write(\"<br>\").",
+   "page": 76,
+   "solution": "var i = 0;\nfor (i = 0; i <= 5; i++)\n{\ndocument.write (\"The number is \" + i);\ndocument.write (\"<br >\");\n}"
+  },
+  {
+   "id": "l21",
+   "scene": "s21",
+   "task": "اعملي نفس الطباعة (0 إلى 5) لكن بحلقة while.",
+   "start": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\n\n</script>\n</body>\n</html>",
+   "checks": [
+    {
+     "type": "bodyTextContains",
+     "value": "The number is 5"
+    },
+    {
+     "type": "bodyTextNotContains",
+     "value": "The number is 6"
+    },
+    {
+     "type": "sourceContains",
+     "value": "while"
+    }
+   ],
+   "hint": "الزيادة i++ داخل الكتلة.",
+   "page": 77,
+   "solution": "var i = 0;\nwhile (i <= 5)\n {\n document.write (\"The number is \" + i);\n document.write (\"<br>\");\n i++;\n }"
+  }
+ ]
+}
