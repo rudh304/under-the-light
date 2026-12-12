@@ -9,7 +9,8 @@
     "build": "npm run content && tsc --noEmit && vite build",
     "preview": "vite preview",
     "check:content": "npm run content && tsx --tsconfig scripts/tsconfig.json scripts/check-content.tsx",
-    "test:drills": "npm run build && tsx --tsconfig scripts/tsconfig.json scripts/test-drills.ts"
+    "test:drills": "npm run build && tsx --tsconfig scripts/tsconfig.json scripts/test-drills.ts",
+    "og": "tsx --tsconfig scripts/tsconfig.json scripts/og.tsx"
   },
   "dependencies": {
     "react": "18.3.1",

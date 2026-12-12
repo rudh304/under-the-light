@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3DC" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#FFF3DC" stop-opacity=".55"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFF3DC"/>
+      <stop offset=".55" stop-color="#FFF3DC" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FFF3DC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#7A1A2E"/>
+    <path d="M5 0v64M18 0v64M32 0v64M46 0v64M59 0v64" stroke="#5E1323" stroke-width="6"/>
+    <path d="M27 0h10l15 52H12z" fill="url(#beam)"/>
+    <ellipse cx="32" cy="52" rx="24" ry="8" fill="url(#pool)"/>
+  </g>
+</svg>

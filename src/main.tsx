@@ -12,6 +12,7 @@ import { RehearsalPage } from './pages/prompter/RehearsalPage'
 import { MistakesPage } from './pages/prompter/MistakesPage'
 import { DrillsPage } from './pages/prompter/DrillsPage'
 import { ScrollTop } from './components/ScrollTop'
+import { SiteFooter } from './components/SiteFooter'
 import './styles.css'
 import './prompter.css'
 import './drills.css'
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/prompter/code" element={<DrillsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <SiteFooter />
     </BrowserRouter>
   </StrictMode>,
 )
