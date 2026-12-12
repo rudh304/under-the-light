@@ -9,6 +9,7 @@ export interface ListItem {
   n?: number // رقم البند في القوائم المرقمة كما في الملف
   text: string
   page: number
+  icon?: string // أيقونة من content/icons.json (للعرض فقط)
   children: Block[]
 }
 
@@ -22,6 +23,7 @@ export interface ParaBlock {
   t: 'p'
   text: string
   page: number
+  icon?: string
 }
 
 export interface TableBlock {
@@ -30,6 +32,7 @@ export interface TableBlock {
   head: string[]
   rows: string[][]
   page: number
+  rowIcons?: (string | undefined)[]
 }
 
 export interface CodeBlock {
@@ -61,6 +64,7 @@ export interface Section {
   title: string
   pages: Pages
   blocks: Block[]
+  icon?: string
 }
 
 // عنوان «#» داخل الملف (فصل)، يظهر أعلى أول مشهد يبدأ بعده

@@ -763,3 +763,21 @@ body:has(.shot-bar) .site-foot {
 .sf-links a:focus-visible {
   color: var(--spot);
 }
+
+/* أيقونات المحتوى (content/icons.json): duotone بالنحاس، بجانب العنوان وفي بداية البند */
+.ci {
+  flex: none;
+  vertical-align: -0.2em;
+}
+.para > .ci,
+.list li > .ci,
+td > .ci {
+  margin-inline-end: 0.35rem;
+}
+.sec-title > .ci {
+  align-self: center;
+}
+/* الخلية التي تبدأ بأيقونة لا تفصلها عن كلمتها الأولى */
+.table-wrap td:has(> .ci) {
+  white-space: nowrap;
+}

@@ -4,7 +4,7 @@
 // ويتأكد ألا يظهر رقم صفحة، وأن الوحدات 1 ← 4، وأن page كل سؤال داخل صفحات مشهده في جدول CLAUDE.md. يفشل عند أي نقص.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
-import { loadBooklet, loadQuestions, readClaude, readContent } from './build-content'
+import { loadQuestions, readClaude, readContent } from './build-content'
 import { isSeparatorRow, parseSceneTable, sectionForPage, UNIT_FILES } from '../src/content/parse'
 import { DESC_RE } from '../src/content/inline'
 import type { Booklet } from '../src/content/types'
@@ -13,7 +13,7 @@ import { SceneView, UnitIntro } from '../src/components/SceneView'
 import { checkPrompter, PAGE_LEAK, TYPES } from './check-prompter'
 import { checkTheater } from './check-theater'
 import { checkMaps } from './check-maps'
-import { loadDrillsData, loadPrompter } from './build-content'
+import { loadBookletWithIcons, loadDrillsData, loadPrompter } from './build-content'
 
 const errors: string[] = []
 const err = (m: string) => errors.push(m)
@@ -191,8 +191,21 @@ function checkQuestions(b: Booklet) {
 }
 
 // ---------- التشغيل ----------
-const booklet = loadBooklet()
+const { booklet, icons } = loadBookletWithIcons()
+
+// أيقونات المحتوى (content/icons.json): كل مفتاح في sections له قسم، وكل match وُجد في قسمه
+for (const m of icons.missingSections) err(`icons.json: لا يوجد قسم ${m}`)
+for (const m of icons.missingMatches) err(`icons.json: لم يوجد ${m}`)
+for (const m of icons.repeated) warn(`icons.json: ${m}، والأيقونة على أولها`)
 const full = render(<BookletView booklet={booklet} />)
+
+// كل أيقونة ربطها icons.json تُرسم في الكتيّب (22px للعناوين و18px للبنود)، وكلها aria-hidden
+const iconTags = [...full.matchAll(/<svg class="ci" data-icon="([^"]+)" width="(\d+)"[^>]*>/g)]
+const secIcons = iconTags.filter((m) => m[2] === '22').length
+const itemIcons = iconTags.filter((m) => m[2] === '18').length
+if (secIcons !== icons.placed.sections) err(`أيقونات الأقسام في الكتيّب ${secIcons} من ${icons.placed.sections}`)
+if (itemIcons !== icons.placed.items) err(`أيقونات البنود في الكتيّب ${itemIcons} من ${icons.placed.items}`)
+if (iconTags.some((m) => !m[0].includes('aria-hidden="true"'))) err('أيقونة محتوى بلا aria-hidden')
 
 // لا أرقام صفحات في أي مكان معروض
 const pageLeaks = [...full.replace(/<[^>]+>/g, ' ').matchAll(new RegExp(`.{0,30}${PAGE_LEAK.source}.{0,20}`, 'gu'))].map((m) => m[0])

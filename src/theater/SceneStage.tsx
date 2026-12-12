@@ -2,6 +2,7 @@
 // current = Infinity يعرض المشهد كاملًا بإضاءة كاملة («من مقعد المتفرّج»، وفحص check:content).
 import type { MouseEvent } from 'react'
 import { BlockView, ListItemView, NoteLinkBase } from '../components/Blocks'
+import { ContentIcon, ICON_SECTION } from '../components/ContentIcon'
 import { Inline } from '../components/Inline'
 import { arNum, UnitIntro } from '../components/SceneView'
 import type { Scene, Unit } from '../content/types'
@@ -58,6 +59,7 @@ export function SceneStage({ scene, unit, withIntro, shots, current, onAdvance }
           return (
             <section key={sec.id} className="sec" id={sec.id} aria-labelledby={`${sec.id}-t`}>
               <h2 className="sec-title" id={`${sec.id}-t`} data-c="sec">
+                <ContentIcon name={sec.icon} size={ICON_SECTION} />
                 <span className="sec-num" dir="ltr">
                   {sec.num}
                 </span>

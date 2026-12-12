@@ -2,6 +2,7 @@
 import { createContext, useContext } from 'react'
 import type { Block, CodeBlock as Code, LinkTarget, ListBlock, ListItem, NoteBlock, TableBlock } from '../content/types'
 import { isWholeDesc, parseInline } from '../content/inline'
+import { ContentIcon, ICON_ITEM } from './ContentIcon'
 import { Inline } from './Inline'
 
 // رابط [رابط] إلى قسم آخر: داخل الكتيّب «#قسم»، وفي المشهد إلى الكتيّب نفسه (مفتوح دائمًا)
@@ -48,6 +49,7 @@ export function Table({ b }: { b: TableBlock }) {
             <tr key={ri} data-row={`${b.id}-${ri}`}>
               {r.map((c, ci) => (
                 <td key={ci}>
+                  {ci === 0 && <ContentIcon name={b.rowIcons?.[ri]} size={ICON_ITEM} />}
                   <Inline text={c} />
                 </td>
               ))}
@@ -64,6 +66,7 @@ export function ListItemView({ it, className = '', ...rest }: { it: ListItem; cl
   const desc = isWholeDesc(parseInline(it.text)) ? 'is-desc' : ''
   return (
     <li value={it.n} data-c="item" className={`${desc} ${className}`.trim() || undefined} {...rest}>
+      <ContentIcon name={it.icon} size={ICON_ITEM} />
       <Inline text={it.text} />
       {it.children.length > 0 && <Blocks blocks={it.children} />}
     </li>
@@ -117,6 +120,7 @@ export function BlockView({ b }: { b: Block }) {
       const desc = isWholeDesc(parseInline(b.text))
       return (
         <p className={desc ? 'para is-desc' : 'para'}>
+          <ContentIcon name={b.icon} size={ICON_ITEM} />
           <Inline text={b.text} />
         </p>
       )

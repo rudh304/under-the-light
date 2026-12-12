@@ -1,0 +1,212 @@
+{
+ "_note": "أيقونات Phosphor (duotone) للمحتوى. sections: رقم القسم داخل كل ملف (الأرقام تتكرر بين الملفات فالمفتاح هو الملف ثم الرقم). items: أيقونة بجانب بند أو صف جدول أو فقرة أو صف جدول يحتوي أول 60 حرفًا من نصه (بعد حذف ** والترقيم) على match داخل ذلك القسم. للعرض فقط، لا تضيف معلومة.",
+ "sections": {
+  "u1-ch1.md": {
+   "1.1": "Cpu",
+   "1.2": "Television",
+   "1.3": "Buildings",
+   "1.4": "DeviceMobile"
+  },
+  "u1-ch2.md": {
+   "2.1": "AppWindow",
+   "2.2": "SquaresFour",
+   "2.3": "Briefcase",
+   "2.4": "TrendUp"
+  },
+  "u1-ch3.md": {
+   "3.1": "ArrowsLeftRight",
+   "3.2": "Broadcast",
+   "3.3": "WifiHigh",
+   "3.4": "CellSignalFull",
+   "3.5": "Phone",
+   "3.6": "ChatText",
+   "3.7": "Globe",
+   "3.8": "VideoCamera",
+   "3.9": "Lightning",
+   "3.10": "Devices",
+   "3.11": "GearSix",
+   "3.12": "DeviceTablet",
+   "3.13": "Star",
+   "3.14": "ShieldCheck"
+  },
+  "u1-ch4.md": {
+   "4.1": "Wrench",
+   "4.2": "GitFork",
+   "4.3": "DeviceMobile",
+   "4.4": "Browser",
+   "4.5": "Copy",
+   "4.6": "GlobeSimple"
+  },
+  "u2-html.md": {
+   "2.0.1": "FileHtml",
+   "2.0.2": "PencilSimple",
+   "2.0.3": "TreeStructure",
+   "2.1.1": "Paragraph",
+   "2.1.2": "At",
+   "2.1.3": "TextH",
+   "2.1.4": "TextB",
+   "2.1.5": "Link",
+   "2.2.1": "Image",
+   "2.2.2": "FilmStrip",
+   "2.2.3": "SpeakerHigh",
+   "2.3.1": "Table",
+   "2.3.2": "ListNumbers",
+   "2.3.3": "ListBullets",
+   "2.4.1": "Shapes",
+   "2.5.1": "Textbox",
+   "2.5.2": "CursorText",
+   "2.5.3": "SlidersHorizontal",
+   "2.5.4": "Lightbulb",
+   "2.5.5": "CaretCircleDown",
+   "2.5.6": "Article"
+  },
+  "u3-css.md": {
+   "3.1": "FileCss",
+   "3.2": "MapPin",
+   "3.3": "Crosshair",
+   "3.4": "TextAa",
+   "3.5": "ListDashes",
+   "3.6": "Palette",
+   "3.7": "ImageSquare",
+   "3.8": "TextAlignCenter",
+   "3.9": "BoundingBox"
+  },
+  "u4-js.md": {
+   "4.1.1": "FileJs",
+   "4.1.2": "Coffee",
+   "4.1.3": "MagicWand",
+   "4.1.4": "ClockCounterClockwise",
+   "4.2.1": "BracketsAngle",
+   "4.2.2": "Browsers",
+   "4.2.3": "Play",
+   "4.3.1": "Terminal",
+   "4.3.2": "Code",
+   "4.3.3": "BracketsCurly",
+   "4.3.4": "ChatCenteredText",
+   "4.4.1": "Package",
+   "4.4.2": "Tag",
+   "4.4.3": "PlusMinus",
+   "4.4.4": "Table",
+   "4.5.1": "GitBranch",
+   "4.5.2": "Signpost",
+   "4.5.3": "ArrowsSplit",
+   "4.6.1": "WarningCircle",
+   "4.6.2": "CheckSquare",
+   "4.6.3": "Keyboard",
+   "4.6.4": "CursorClick",
+   "4.6.5": "ListChecks",
+   "4.7.1": "Repeat",
+   "4.7.2": "ArrowsClockwise"
+  }
+ },
+ "items": [
+  {
+   "file": "u1-ch3.md",
+   "section": "3.11",
+   "match": "نظام التشغيل Android",
+   "icon": "AndroidLogo"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.11",
+   "match": "نظام التشغيل IOS",
+   "icon": "AppleLogo"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.11",
+   "match": "Windows Phone",
+   "icon": "WindowsLogo"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.12",
+   "match": "المساعد الرقمي الشخصي (PDA)",
+   "icon": "Notepad"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.12",
+   "match": "الهواتف الذكية Smartphones",
+   "icon": "DeviceMobile"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.12",
+   "match": "الكمبيوتر اللوحي Tablet PC",
+   "icon": "DeviceTablet"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.13",
+   "match": "تعمل من أي مكان",
+   "icon": "MapPin"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.13",
+   "match": "توفر الوقت",
+   "icon": "Clock"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.13",
+   "match": "تحسين الإنتاجية",
+   "icon": "ChartLineUp"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.13",
+   "match": "تبسيط العمليات التجارية",
+   "icon": "FlowArrow"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.13",
+   "match": "تسهيل البحث",
+   "icon": "MagnifyingGlass"
+  },
+  {
+   "file": "u1-ch3.md",
+   "section": "3.13",
+   "match": "تقديم وسائل الترفيه",
+   "icon": "FilmSlate"
+  },
+  {
+   "file": "u4-js.md",
+   "section": "4.6.5",
+   "match": "onclick",
+   "icon": "CursorClick"
+  },
+  {
+   "file": "u4-js.md",
+   "section": "4.6.5",
+   "match": "ondblclick",
+   "icon": "HandTap"
+  },
+  {
+   "file": "u4-js.md",
+   "section": "4.6.5",
+   "match": "onmouseover",
+   "icon": "Cursor"
+  },
+  {
+   "file": "u4-js.md",
+   "section": "4.6.5",
+   "match": "onkeypress",
+   "icon": "Keyboard"
+  },
+  {
+   "file": "u4-js.md",
+   "section": "4.6.5",
+   "match": "onload",
+   "icon": "ArrowClockwise"
+  },
+  {
+   "file": "u4-js.md",
+   "section": "4.6.5",
+   "match": "onscroll",
+   "icon": "Scroll"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import type { Scene, Unit } from '../content/types'
+import { ContentIcon, ICON_SECTION } from './ContentIcon'
 import { mapsOf } from '../maps/data'
 import { MapView } from '../maps/MapView'
 import { Blocks } from './Blocks'
@@ -57,6 +58,7 @@ export function SceneView({ scene }: { scene: Scene }) {
       {scene.sections.map((sec) => (
         <section key={sec.id} className="sec" id={sec.id} data-toc={sec.id} aria-labelledby={`${sec.id}-t`}>
           <h4 className="sec-title" id={`${sec.id}-t`} data-c="sec">
+            <ContentIcon name={sec.icon} size={ICON_SECTION} />
             <span className="sec-num" dir="ltr">
               {sec.num}
             </span>
