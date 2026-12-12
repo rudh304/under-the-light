@@ -341,8 +341,9 @@ li.shot {
   margin-inline: 0;
   padding-inline: 0.4rem;
 }
+/* ما سبق اللقطة الحالية أخفت منها، بشفافية تُبقي تباين كل الألوان ≥ 4.5:1 (قرار رغد) */
 .shot.is-past {
-  opacity: 0.45;
+  opacity: 0.8;
 }
 .shot.is-now {
   background: radial-gradient(ellipse at center, rgba(255, 243, 220, 0.14), transparent 70%);
@@ -564,12 +565,10 @@ li.shot {
 .bow-n {
   color: var(--brass);
 }
-.bow-row.is-behind {
-  color: var(--dim);
-}
-.bow-row.is-behind .bow-t,
+/* «ما زالت خلف الستار»: خافتة باللون وحده، فيبقى التباين ≥ 4.5:1 */
+.bow-row.is-behind,
 .bow-row.is-behind .bow-n {
-  opacity: 0.55;
+  color: var(--dim);
 }
 .bow-behind {
   flex-basis: 100%;

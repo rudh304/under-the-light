@@ -2,7 +2,7 @@
 // وعدد لقطاته صحيح، والبروفة تتبع قواعدها في كل مشهد، وحالات جدول العروض صحيحة.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
-import { SceneView, UnitIntro } from '../src/components/SceneView'
+import { hasIntro, SceneView, UnitIntro } from '../src/components/SceneView'
 import type { Booklet } from '../src/content/types'
 import type { Drills } from '../src/drills/types'
 import type { Prompter } from '../src/prompter/types'
@@ -30,9 +30,10 @@ export function checkTheater(booklet: Booklet, prompter: Prompter, drills: Drill
 
   booklet.units.forEach((unit) => {
     unit.scenes.forEach((scene, i) => {
-      const withIntro = i === 0
+      const withIntro = i === 0 && hasIntro(unit)
       const shots = buildShots(scene, withIntro)
       const stage = render(<SceneStage scene={scene} unit={unit} withIntro={withIntro} shots={shots} current={Infinity} />)
+      if (stage.includes('أهداف الوحدة')) err(`${scene.id}: أهداف الوحدة ظاهرة في المشهد`)
       const book = render(<SceneView scene={scene} />) + (withIntro ? render(<UnitIntro unit={unit} />) : '')
       const a = countAll(stage)
       const b = countAll(book)

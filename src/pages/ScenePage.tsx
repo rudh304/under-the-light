@@ -1,7 +1,7 @@
 // المشهد: الستارة ← اللقطات تحت الضوء مع صف المقاعد ← تمارين الأكواد إن وُجدت ← البروفة بخمس إشارات
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { arNum } from '../components/SceneView'
+import { arNum, hasIntro } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
 import { drills, drillsOf } from '../drills/data'
 import { SceneDrills } from '../drills/SceneDrills'
@@ -61,7 +61,8 @@ function Theater({ id }: { id: string }) {
   const spec = spectator.use()
   const { hash } = useLocation()
   const navigate = useNavigate()
-  const shots = useMemo(() => buildShots(scene, firstInUnit), [scene, firstInUnit])
+  const withIntro = firstInUnit && hasIntro(unit)
+  const shots = useMemo(() => buildShots(scene, withIntro), [scene, withIntro])
   const last = shots.length - 1
   const sectionFromHash = scene.sections.findIndex((s) => `#${s.id}` === decodeURIComponent(hash))
 
@@ -151,7 +152,7 @@ function Theater({ id }: { id: string }) {
           <Rehearsal id={id} run={run} onRestart={startRehearsal} onBack={() => setPhase('stage')} />
         ) : (
           <>
-            <SceneStage scene={scene} unit={unit} withIntro={firstInUnit} shots={shots} current={shown} onAdvance={next} />
+            <SceneStage scene={scene} unit={unit} withIntro={withIntro} shots={shots} current={shown} onAdvance={next} />
             {atEnd && (
               <section className="scene-end" aria-label="بعد آخر لقطة">
                 {mapsOf(id).map((m) => (

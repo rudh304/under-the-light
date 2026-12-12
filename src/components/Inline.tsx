@@ -10,7 +10,12 @@ function render(nodes: InlineNode[]): JSX.Element[] {
           {n.c}
         </code>
       )
-    if ('b' in n) return <strong key={i}>{render(n.b)}</strong>
+    if ('b' in n)
+      return (
+        <strong key={i} className="term">
+          {render(n.b)}
+        </strong>
+      )
     return (
       <span key={i} className="desc" data-c="desc">
         {render(n.d)}

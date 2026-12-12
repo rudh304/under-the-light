@@ -88,6 +88,8 @@ function scanFile(name: string, firstInUnit: boolean, unit: number): FileScan {
       c.sections += 1
       return
     }
+    // «أهداف الوحدة» لا تُعرض، فلا يُعدّ ما فيها
+    if (/^أهداف الوحدة /.test(line)) return
     const c = target()
     c.desc += (line.match(DESC_G) ?? []).length
     const tm = line.match(/^\[(فخ|رابط|مذاكرة)\]/)
@@ -202,7 +204,8 @@ const ORDINALS = ['الأولى', 'الثانية', 'الثالثة', 'الرا�
 if (unitOrder.length !== 4 || unitOrder.some((t, i) => !t.startsWith(`الوحدة ${ORDINALS[i]}`))) err(`ترتيب الوحدات: ${unitOrder.join(' ← ')}`)
 const sceneOrder = [...full.matchAll(/<article class="scene" id="(s\d{2})"/g)].map((m) => m[1])
 if (sceneOrder.join() !== specs.map((s) => s.id).join()) err(`ترتيب المشاهد: ${sceneOrder.join(' ')}`)
-if (countAttr(full, 'obj') !== 4) err(`أهداف الوحدات الظاهرة ${countAttr(full, 'obj')} من 4`)
+// «أهداف الوحدة» لا تُعرض في أي مكان (قرار رغد)
+if (countAttr(full, 'obj') || full.includes('أهداف الوحدة')) err('أهداف الوحدة ظاهرة في الكتيّب')
 
 interface Row {
   id: string
@@ -240,7 +243,14 @@ UNIT_FILES.forEach((files, ui) => {
       if (got[i] !== w) err(`${scene.id}: كتلة الكود ${i + 1} لا تطابق الملف حرفيًا`)
     })
   }
-  checkWords(`الوحدة ${ui + 1}`, files.map(readContent).join('\n'), render(<BookletView booklet={{ units: [unit] }} />))
+  // سطر «أهداف الوحدة» مستثنى: لا يُعرض
+  const shown = files
+    .map(readContent)
+    .join('\n')
+    .split('\n')
+    .filter((l) => !/^أهداف الوحدة /.test(l))
+    .join('\n')
+  checkWords(`الوحدة ${ui + 1}`, shown, render(<BookletView booklet={{ units: [unit] }} />))
 })
 
 const headingsSite = countAttr(full, 'unit') + countAttr(full, 'chapter')

@@ -6,7 +6,7 @@ import { Inline } from './Inline'
 
 export const arNum = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 
-// يقسم سطر الأهداف عند « · » التي خارج الأقواس، للعرض فقط
+// يقسم سطرًا عند « · » التي خارج الأقواس، للعرض فقط
 export function splitTop(text: string): string[] {
   const out: string[] = []
   let depth = 0
@@ -24,20 +24,14 @@ export function splitTop(text: string): string[] {
   return out
 }
 
-// أهداف الوحدة ومقدمتها: في الكتيّب، وفي بداية أول مشهد من الوحدة لاحقًا
+// مقدمة الوحدة: ما فوق أول قسم في ملفها (مثل [مذاكرة] الأكواد)، في الكتيّب وفي بداية أول مشهد منها.
+// «أهداف الوحدة» لا تُعرض (قرار رغد)، وتبقى في content/ وفي البيانات فقط.
+export const hasIntro = (unit: Unit) => unit.intro.length > 0
+
 export function UnitIntro({ unit }: { unit: Unit }) {
+  if (!hasIntro(unit)) return null
   return (
     <div className="unit-intro">
-      <section className="objectives" aria-label={unit.objectives.label} data-c="obj">
-        <h3 className="objectives-label">{unit.objectives.label}</h3>
-        <ul>
-          {splitTop(unit.objectives.text).map((t, i) => (
-            <li key={i}>
-              <Inline text={t} />
-            </li>
-          ))}
-        </ul>
-      </section>
       <Blocks blocks={unit.intro} />
     </div>
   )
