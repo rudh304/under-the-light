@@ -24,8 +24,44 @@ export function saveRehearsal(scene: string, score: number) {
   })
 }
 
-export const spectator = persisted<boolean>('spectator', false, (x): x is boolean => typeof x === 'boolean')
-export const toggleSpectator = () => spectator.set((v) => !v)
+const isBool = (x: unknown): x is boolean => typeof x === 'boolean'
+export const spectator = persisted<boolean>('spectator', false, isBool)
+
+// سطر التعريف بالوضع يظهر أول مرة يُشغَّل فيها على هذا الجهاز فقط، 4 ثوانٍ
+export const HINT_MS = 4000
+const hintSeen = persisted<boolean>('spectator-hint', false, isBool)
+
+// ظهور السطر الآن (في الذاكرة فقط)
+let hintOn = false
+const hintListeners = new Set<() => void>()
+export const spectatorHint = {
+  get: () => hintOn,
+  subscribe: (l: () => void) => {
+    hintListeners.add(l)
+    return () => {
+      hintListeners.delete(l)
+    }
+  },
+}
+let hintTimer: ReturnType<typeof setTimeout> | undefined
+function showHint() {
+  hintOn = true
+  hintListeners.forEach((l) => l())
+  clearTimeout(hintTimer)
+  hintTimer = setTimeout(() => {
+    hintOn = false
+    hintListeners.forEach((l) => l())
+  }, HINT_MS)
+}
+
+export function setSpectator(on: boolean) {
+  spectator.set(() => on)
+  if (on && !hintSeen.get()) {
+    hintSeen.set(() => true)
+    showHint()
+  }
+}
+export const toggleSpectator = () => setSpectator(!spectator.get())
 
 export type SceneState = 'off' | 'lit' | 'raised'
 

@@ -39,19 +39,87 @@
 .spectator.is-on .chair {
   stroke: var(--brass);
 }
+.spectator-t {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+/* على الجوال: «مراجعة سريعة» تحت الكرسي */
 @media (max-width: 560px) {
   .spectator {
+    flex-direction: column;
     justify-content: center;
-    padding: 0;
+    gap: 0;
+    padding: 2px 0.45rem;
+    line-height: 1.2;
+  }
+  .spectator .chair {
+    width: 18px;
+    height: 18px;
   }
   .spectator-t {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    font-size: 0.68rem;
   }
+}
+
+/* سطر التعريف أول مرة: تحت الشريط، 4 ثوانٍ */
+.spectator-hint {
+  position: fixed;
+  top: calc(var(--bar) + 8px);
+  inset-inline: var(--gutter);
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.spectator-hint p {
+  max-width: 560px;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--brass);
+  border-radius: 8px;
+  background: rgba(27, 20, 24, 0.97);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spectator-hint p {
+    animation: hint-in 0.3s ease-out;
+  }
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* سطر الدعوة في البهو تحت «جدول العروض» */
+.spectator-invite {
+  margin: -0.5rem 0 1.25rem;
+  text-align: center;
+  color: var(--dim);
+  font-size: 0.92rem;
+}
+.invite-chair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  vertical-align: middle;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.invite-chair:hover,
+.invite-chair[aria-pressed='true'] {
+  border-color: var(--brass);
 }
 
 /* ---------- البهو ---------- */

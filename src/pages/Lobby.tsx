@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { booklet } from '../content/data'
 import { arNum } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
-import { rehearsals, sceneStates, spectator, type SceneState } from '../theater/store'
+import { rehearsals, sceneStates, setSpectator, spectator, type SceneState } from '../theater/store'
 import { SCENE_ORDER } from '../theater/order'
 
 const BULBS = 18 // لكل من الصفين العلوي والسفلي
@@ -30,7 +30,8 @@ export function LockIcon() {
 }
 
 export function Lobby() {
-  const states = sceneStates(SCENE_ORDER, rehearsals.use(), spectator.use())
+  const spec = spectator.use()
+  const states = sceneStates(SCENE_ORDER, rehearsals.use(), spec)
   return (
     <>
       <Topbar />
@@ -46,6 +47,18 @@ export function Lobby() {
           <h2 className="schedule-title" id="schedule-t">
             جدول العروض
           </h2>
+          <p className="spectator-invite">
+            تبين مراجعة سريعة؟ اجلسي في مقعد المتفرّج{' '}
+            <button
+              type="button"
+              className="invite-chair"
+              aria-label="اجلسي في مقعد المتفرّج: مراجعة سريعة"
+              aria-pressed={spec}
+              onClick={() => setSpectator(true)}
+            >
+              🪑
+            </button>
+          </p>
           {booklet.units.map((u) => (
             <section key={u.n} className="schedule-unit" aria-labelledby={`su-${u.n}`}>
               <h3 className="schedule-unit-t" id={`su-${u.n}`}>

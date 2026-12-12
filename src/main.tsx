@@ -13,6 +13,7 @@ import { MistakesPage } from './pages/prompter/MistakesPage'
 import { DrillsPage } from './pages/prompter/DrillsPage'
 import { ScrollTop } from './components/ScrollTop'
 import { SiteFooter } from './components/SiteFooter'
+import { SpectatorHint } from './components/Topbar'
 import './styles.css'
 import './prompter.css'
 import './drills.css'
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <ScrollTop />
+      <SpectatorHint />
       <Routes>
         <Route path="/" element={<Lobby />} />
         <Route path="/scene/:id" element={<SceneRoute />} />
