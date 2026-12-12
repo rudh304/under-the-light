@@ -2,15 +2,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { arNum } from '../components/SceneView'
+import { BugDrill } from '../drills/BugDrill'
+import type { Bug } from '../drills/types'
 import { QuestionCue, T, WhoseCue } from './Cue'
 import { record } from './store'
 import type { Question, WhoseGroup, WhoseLine } from './types'
 
-export type Item = { kind: 'q'; q: Question } | { kind: 'w'; line: WhoseLine; group: WhoseGroup }
+export type Item = { kind: 'q'; q: Question } | { kind: 'w'; line: WhoseLine; group: WhoseGroup } | { kind: 'b'; bug: Bug }
 
-export const itemId = (it: Item) => (it.kind === 'q' ? it.q.id : it.line.id)
-export const itemText = (it: Item) => (it.kind === 'q' ? it.q.q : it.line.text)
-export const itemHref = (it: Item) => (it.kind === 'q' ? it.q.href : it.line.href)
+export const itemId = (it: Item) => (it.kind === 'q' ? it.q.id : it.kind === 'w' ? it.line.id : it.bug.id)
+export const itemText = (it: Item) => (it.kind === 'q' ? it.q.q : it.kind === 'w' ? it.line.text : it.bug.task)
+export const itemHref = (it: Item) => (it.kind === 'q' ? it.q.href : it.kind === 'w' ? it.line.href : it.bug.href)
+export const itemScene = (it: Item) => (it.kind === 'q' ? it.q.scene : it.kind === 'w' ? it.line.scene : it.bug.scene)
 
 export function Runner({ items, onRestart, restartLabel }: { items: Item[]; onRestart: () => void; restartLabel: string }) {
   const [i, setI] = useState(0)
@@ -75,8 +78,12 @@ export function Runner({ items, onRestart, restartLabel }: { items: Item[]; onRe
       </div>
       {it.kind === 'q' ? (
         <QuestionCue key={`${i}-${it.q.id}`} q={it.q} onDone={onDone} onNext={onNext} nextLabel={last ? 'الحصيلة' : 'التالي'} />
-      ) : (
+      ) : it.kind === 'w' ? (
         <WhoseCue key={`${i}-${it.line.id}`} line={it.line} group={it.group} onDone={onDone} onNext={onNext} nextLabel={last ? 'الحصيلة' : 'التالي'} />
+      ) : (
+        <section className="cue" aria-label="خطأ في البروفة">
+          <BugDrill key={`${i}-${it.bug.id}`} d={it.bug} onDone={onDone} onNext={onNext} nextLabel={last ? 'الحصيلة' : 'التالي'} />
+        </section>
       )}
     </div>
   )

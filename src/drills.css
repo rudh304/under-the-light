@@ -1,0 +1,441 @@
+/* تدريب الأكواد: الكود دائمًا ltr بخط Plex Mono وترقيم أسطر */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- اختيار المشهد ---------- */
+/* صف واحد يمرر أفقيًا داخل حاويته على الجوال، ويلتف على الشاشة الواسعة */
+.scene-pick {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 calc(-1 * var(--gutter)) 1.5rem;
+  padding: 0.25rem var(--gutter) 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.scene-pick .toggle {
+  flex: none;
+  white-space: nowrap;
+}
+@media (min-width: 720px) {
+  .scene-pick {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+.scene-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: start;
+}
+.scene-chip-n {
+  color: var(--brass);
+}
+.scene-chip-done {
+  font-size: 0.8em;
+  color: var(--dim);
+}
+.drills-scene-t {
+  margin: 0 0 0.5rem;
+  font-family: var(--f-head);
+  font-weight: 500;
+  font-size: 1.3rem;
+  color: var(--spot);
+}
+
+/* ---------- المجموعات والبطاقات ---------- */
+.drill-group {
+  margin-top: 1.5rem;
+}
+.drill-group-t {
+  margin: 0 0 0.75rem;
+  font-family: var(--f-head);
+  font-weight: 500;
+  font-size: 1.1rem;
+  color: var(--brass);
+}
+.drill {
+  position: relative;
+  margin-bottom: 1rem;
+  padding: 1.1rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 243, 220, 0.08), transparent 65%),
+    var(--stage);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+@media (max-width: 480px) {
+  .drill {
+    padding: 0.9rem 0.75rem;
+  }
+}
+.drill.is-done {
+  border-color: rgba(140, 197, 164, 0.5);
+}
+.drill-done {
+  position: absolute;
+  top: 0.6rem;
+  inset-inline-end: 0.75rem;
+  color: var(--ok);
+  font-weight: 600;
+}
+.drill-task {
+  margin: 0 0 0.75rem;
+  padding-inline-end: 1.5rem;
+  font-weight: 500;
+  color: var(--spot);
+  line-height: 1.8;
+}
+
+/* ---------- خطأ في البروفة: كل سطر زر ---------- */
+.drill-code {
+  margin: 0;
+}
+.ln-btn {
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ln-btn:hover:not([aria-disabled='true']) {
+  background: rgba(255, 243, 220, 0.05);
+}
+.ln-btn[aria-disabled='true'] {
+  cursor: default;
+}
+.ln-btn::before {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+/* السطر الذي وجدتِه يضيئه الضوء */
+.ln-btn.is-lit {
+  background: radial-gradient(ellipse at 30% 50%, rgba(255, 243, 220, 0.2), transparent 80%);
+  border-inline-start-color: var(--brass);
+  color: var(--spot);
+}
+.ln-btn.is-miss {
+  border-inline-start-color: var(--err);
+  color: var(--err);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ln-btn.is-miss {
+    animation: shake 0.32s ease-in-out;
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+.drill-status {
+  min-height: 1.6em;
+  margin: 0.5rem 0;
+  color: var(--dim);
+}
+.fixes {
+  margin-top: 0.25rem;
+}
+.option-code {
+  font-family: var(--f-mono);
+  font-size: 0.9rem;
+  text-align: left;
+  white-space: pre-wrap;
+}
+.fb-code {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: left;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ---------- ترتيب المشهد ---------- */
+.parsons-stage,
+.parsons-back {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.parsons-stage {
+  min-height: 52px;
+  padding: 0.5rem;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+/* على الجوال: المقبض والسطر في صف، والأزرار تحته؛ فلا يُقص السطر */
+.parsons-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  padding: 0.25rem 0.4rem;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.parsons-card.is-drag {
+  border-color: var(--brass);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.drag-handle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-height: 44px;
+  color: var(--dim);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.is-drag .drag-handle {
+  cursor: grabbing;
+}
+.parsons-line {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+  font-family: var(--f-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text);
+  scrollbar-width: thin;
+}
+.parsons-moves {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: flex;
+  gap: 0.25rem;
+}
+.parsons-back .parsons-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (min-width: 560px) {
+  .parsons-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .parsons-moves {
+    grid-column: auto;
+  }
+}
+
+.side-btn {
+  color: var(--brass);
+}
+.parsons-card.is-ok {
+  border-color: var(--ok);
+}
+.parsons-card.is-err {
+  border-color: var(--err);
+}
+.backstage {
+  margin-top: 0.75rem;
+  padding: 0.6rem;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, rgba(122, 26, 46, 0.18) 0 10px, rgba(94, 19, 35, 0.18) 10px 20px);
+  border: 1px solid var(--line);
+}
+.backstage-t {
+  margin: 0 0 0.4rem;
+  font-family: var(--f-head);
+  color: var(--brass);
+  font-size: 0.95rem;
+}
+.backstage-empty {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.88rem;
+}
+
+/* ---------- الخشبة الحية ---------- */
+.conditions {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+}
+.conditions li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.conditions li.is-ok {
+  color: var(--ok);
+}
+.cond-mark {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+}
+.curtain-up {
+  margin: 0 0 0.75rem;
+  padding: 0.4rem 0.8rem;
+  border-inline-start: 3px solid var(--brass);
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--brass);
+}
+.live-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.live-tab {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+.live-tab[aria-selected='true'] {
+  color: var(--spot);
+  box-shadow: inset 0 -2px 0 var(--brass);
+}
+.live-pane {
+  display: none;
+  margin-top: 0.6rem;
+}
+.live-pane.is-on {
+  display: block;
+}
+@media (min-width: 900px) {
+  .live-tabs {
+    display: none;
+  }
+  .live-panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .live-pane {
+    display: block;
+  }
+}
+.editor {
+  display: flex;
+  height: 300px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.editor:focus-within {
+  border-color: var(--brass);
+}
+.editor-gutter {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.5rem;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  color: #75685f;
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: right;
+  user-select: none;
+  min-width: 2.6em;
+}
+.editor-area {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+  caret-color: var(--brass);
+}
+.live-view {
+  display: block;
+  width: 100%;
+  height: 300px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+/* إطار الفحص: يُرسم خارج الشاشة ليُحسب innerText والأنماط */
+.live-checker {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 600px;
+  height: 400px;
+  border: 0;
+  visibility: visible;
+  pointer-events: none;
+}
+.live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.live-actions .back-link {
+  margin-inline-start: auto;
+}
+.btn-quiet-inline {
+  background: transparent;
+  color: var(--dim);
+}
+.live-hint {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.8rem;
+  border-inline-start: 2px solid var(--brass);
+  color: var(--text);
+  font-size: 0.95rem;
+}

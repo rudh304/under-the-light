@@ -1,0 +1,185 @@
+// «ترتيب المشهد»: بطاقات تُسحب للترتيب، ولكل بطاقة زرّا ↑ ↓ بديلًا للسحب، وزر بين الخشبة و«الكواليس».
+// الأسطر الزائدة (distractors) يجب أن تبقى في الكواليس. المسافات البادئة تُعرض كما هي.
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { Feedback } from '../prompter/Cue'
+import { shuffle } from '../prompter/engine'
+import { markDone } from './store'
+import type { Parsons } from './types'
+
+interface Token {
+  key: number
+  text: string
+}
+
+const isIdentity = (a: number[]) => a.every((v, i) => v === i)
+
+export function ParsonsDrill({ d }: { d: Parsons }) {
+  const tokens: Token[] = [...d.lines, ...d.distractors].map((text, key) => ({ key, text }))
+  const initial = () => {
+    let s = shuffle(tokens.map((t) => t.key))
+    for (let k = 0; k < 20 && !d.distractors.length && isIdentity(s); k++) s = shuffle(s)
+    return s
+  }
+  const [stage, setStage] = useState<number[]>(initial)
+  const [back, setBack] = useState<number[]>([])
+  const [checked, setChecked] = useState(false)
+  const [focusKey, setFocusKey] = useState<string | null>(null)
+  const [drag, setDrag] = useState<number | null>(null)
+  const listRef = useRef<HTMLOListElement>(null)
+  const btnRefs = useRef(new Map<string, HTMLButtonElement>())
+
+  const textOf = (k: number) => tokens[k].text
+  const correct = stage.length === d.lines.length && stage.every((k, i) => textOf(k) === d.lines[i])
+
+  // التركيز يتبع البطاقة بعد تحريكها بالأزرار
+  useEffect(() => {
+    if (focusKey) btnRefs.current.get(focusKey)?.focus()
+  }, [focusKey, stage, back])
+
+  const edit = () => setChecked(false)
+  const move = (pos: number, dir: -1 | 1) => {
+    const to = pos + dir
+    if (to < 0 || to >= stage.length) return
+    const next = [...stage]
+    ;[next[pos], next[to]] = [next[to], next[pos]]
+    setStage(next)
+    const edge = to === 0 ? 1 : to === next.length - 1 ? -1 : dir
+    setFocusKey(`${next[to]}:${edge}`)
+    edit()
+  }
+  const toBack = (pos: number) => {
+    const k = stage[pos]
+    setStage(stage.filter((_, i) => i !== pos))
+    setBack([...back, k])
+    setFocusKey(`${k}:in`)
+    edit()
+  }
+  const toStage = (pos: number) => {
+    const k = back[pos]
+    setBack(back.filter((_, i) => i !== pos))
+    setStage([...stage, k])
+    setFocusKey(`${k}:out`)
+    edit()
+  }
+
+  // السحب بالمؤشر (لمس أو فأرة) من مقبض البطاقة
+  const onDragStart = (e: RPointerEvent<HTMLElement>, k: number) => {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDrag(k)
+  }
+  const onDragMove = (e: RPointerEvent<HTMLElement>) => {
+    if (drag === null || !listRef.current) return
+    const items = [...listRef.current.querySelectorAll<HTMLElement>('[data-key]')]
+    const others = items.filter((el) => Number(el.dataset.key) !== drag)
+    const idx = others.filter((el) => {
+      const r = el.getBoundingClientRect()
+      return r.top + r.height / 2 < e.clientY
+    }).length
+    const rest = stage.filter((k) => k !== drag)
+    const next = [...rest.slice(0, idx), drag, ...rest.slice(idx)]
+    if (next.join() !== stage.join()) {
+      setStage(next)
+      edit()
+    }
+  }
+  const onDragEnd = () => setDrag(null)
+
+  const reset = () => {
+    setStage(initial())
+    setBack([])
+    setChecked(false)
+  }
+
+  const ref = (key: string) => (el: HTMLButtonElement | null) => {
+    if (el) btnRefs.current.set(key, el)
+  }
+  const lineState = (k: number, i: number) => (!checked ? '' : textOf(k) === d.lines[i] ? 'is-ok' : 'is-err')
+
+  return (
+    <div className="drill-parsons" data-c="drill-parsons">
+      <p className="drill-task">{d.task}</p>
+      <ol className="parsons-stage" ref={listRef} aria-label="الخشبة">
+        {stage.map((k, i) => (
+          <li key={k} data-key={k} className={`parsons-card ${lineState(k, i)} ${drag === k ? 'is-drag' : ''}`}>
+            <span
+              className="drag-handle"
+              aria-hidden="true"
+              onPointerDown={(e) => onDragStart(e, k)}
+              onPointerMove={onDragMove}
+              onPointerUp={onDragEnd}
+              onPointerCancel={onDragEnd}
+            >
+              ⋮⋮
+            </span>
+            <code className="parsons-line" dir="ltr">
+              {textOf(k)}
+            </code>
+            <span className="parsons-moves">
+              <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`انقلي «${textOf(k).trim()}» للأعلى`} ref={ref(`${k}:-1`)}>
+                ↑
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => move(i, 1)}
+                disabled={i === stage.length - 1}
+                aria-label={`انقلي «${textOf(k).trim()}» للأسفل`}
+                ref={ref(`${k}:1`)}
+              >
+                ↓
+              </button>
+              <button type="button" className="icon-btn side-btn" onClick={() => toBack(i)} aria-label={`أخرجي «${textOf(k).trim()}» إلى الكواليس`} ref={ref(`${k}:out`)}>
+                ⤓
+              </button>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="backstage">
+        <p className="backstage-t">الكواليس</p>
+        {back.length === 0 ? (
+          <p className="backstage-empty">الأسطر التي لا تنتمي للكود تُترك هنا.</p>
+        ) : (
+          <ul className="parsons-back">
+            {back.map((k, i) => (
+              <li key={k} className={`parsons-card ${checked ? (d.lines.includes(textOf(k)) && !correct ? 'is-err' : '') : ''}`}>
+                <code className="parsons-line" dir="ltr">
+                  {textOf(k)}
+                </code>
+                <button type="button" className="icon-btn side-btn" onClick={() => toStage(i)} aria-label={`أعيدي «${textOf(k).trim()}» إلى الخشبة`} ref={ref(`${k}:in`)}>
+                  ⤒
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {!checked ? (
+        <button type="button" className="btn btn-main check-btn" onClick={() => {
+          setChecked(true)
+          if (correct) markDone(d.id)
+        }}>
+          تحقّقي
+        </button>
+      ) : (
+        <Feedback
+          correct={correct}
+          answer={
+            !correct && (
+              <>
+                <p>الترتيب الصحيح:</p>
+                <pre className="fb-code" dir="ltr">
+                  {d.lines.join('\n')}
+                </pre>
+              </>
+            )
+          }
+          why={d.why}
+          href={d.href}
+          onNext={correct ? undefined : reset}
+          nextLabel="حاولي مرة أخرى"
+        />
+      )}
+    </div>
+  )
+}

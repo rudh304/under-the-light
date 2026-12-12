@@ -434,7 +434,7 @@
   },
   {
    "id": "b23",
-   "scene": "s19",
+   "scene": "s20",
    "task": "الشرط يجب أن يقارن، لا أن يُسند. أين الخطأ؟",
    "lines": [
     "var r = confirm (\"Press a button\");",
@@ -860,7 +860,7 @@
    ],
    "hint": "الوسوم كما في تنسيق النص والفقرات.",
    "page": 13,
-   "solution": "<p><b>عريض</b> و <i>مائل</i><br>سطر جديد</p>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<p><b>عريض</b> و <i>مائل</i><br>سطر جديد</p>\n</body>\n</html>"
   },
   {
    "id": "l03",
@@ -881,7 +881,7 @@
    ],
    "hint": "href=\"#section2\" و id=\"section2\".",
    "page": 15,
-   "solution": "<a href=\"#section2\">Go to Section 2</a>\n<h2 id=\"section2\">Section 2</h2>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<a href=\"#section2\">Go to Section 2</a>\n<h2 id=\"section2\">Section 2</h2>\n</body>\n</html>"
   },
   {
    "id": "l04",
@@ -914,7 +914,7 @@
    ],
    "hint": "مثال الفيديو: src و width و controls.",
    "page": 19,
-   "solution": "<video src=\"mov_bbb.mp4\" width=\"300\" controls>\n    Your browser does not support the video tag!\n</video>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<video src=\"mov_bbb.mp4\" width=\"300\" controls>\n    Your browser does not support the video tag!\n</video>\n</body>\n</html>"
   },
   {
    "id": "l05",
@@ -946,7 +946,7 @@
    ],
    "hint": "<table> ثم <tr> فيها <th>، ثم <tr> فيها <td>.",
    "page": 23,
-   "solution": "<table border=\"1\">\n  <tr><th>ID</th><th>Name</th></tr>\n  <tr><td>1</td><td>Mhamad Harmush</td></tr>\n</table>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<table border=\"1\">\n  <tr><th>ID</th><th>Name</th></tr>\n  <tr><td>1</td><td>Mhamad Harmush</td></tr>\n</table>\n</body>\n</html>"
   },
   {
    "id": "l06",
@@ -971,7 +971,7 @@
    ],
    "hint": "القائمة الفرعية تُعرّف داخل <li> نفسه.",
    "page": 25,
-   "solution": "<ul>\n  <li>Front-End\n    <ol>\n      <li>HTML</li>\n      <li>CSS</li>\n    </ol>\n  </li>\n  <li>Back-End</li>\n</ul>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<ul>\n  <li>Front-End\n    <ol>\n      <li>HTML</li>\n      <li>CSS</li>\n    </ol>\n  </li>\n  <li>Back-End</li>\n</ul>\n</body>\n</html>"
   },
   {
    "id": "l07",
@@ -1000,7 +1000,7 @@
    ],
    "hint": "cx و cy و r للدائرة، وwidth و height للمستطيل، وfill للون.",
    "page": 27,
-   "solution": "<svg width=\"100\" height=\"100\">\n  <circle cx=\"50\" cy=\"75\" r=\"25\" fill=\"yellow\" />\n  <rect width=\"100\" height=\"50\" fill=\"green\" />\n</svg>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<svg width=\"100\" height=\"100\">\n  <circle cx=\"50\" cy=\"75\" r=\"25\" fill=\"yellow\" />\n  <rect width=\"100\" height=\"50\" fill=\"green\" />\n</svg>\n</body>\n</html>"
   },
   {
    "id": "l08",
@@ -1032,7 +1032,7 @@
    ],
    "hint": "type=\"email\" و required و type=\"submit\".",
    "page": 31,
-   "solution": "<form action=\"/action_page.php\" method=\"post\">\n  Enter your email:\n  <input type=\"email\" name=\"email\" required>\n  <input type=\"submit\" value=\"Submit\">\n</form>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<form action=\"/action_page.php\" method=\"post\">\n  Enter your email:\n  <input type=\"email\" name=\"email\" required>\n  <input type=\"submit\" value=\"Submit\">\n</form>\n</body>\n</html>"
   },
   {
    "id": "l09",
@@ -1061,7 +1061,7 @@
    ],
    "hint": "min و max و step.",
    "page": 34,
-   "solution": "<input type=\"number\" min=\"1\" max=\"5\" step=\"2\">"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<input type=\"number\" min=\"1\" max=\"5\" step=\"2\">\n</body>\n</html>"
   },
   {
    "id": "l10",
@@ -1093,7 +1093,7 @@
    ],
    "hint": "h1 { color: blue; text-align: center; } داخل <style> في <head>.",
    "page": 84,
-   "solution": "<style>\nh1 {\n    color: blue;\n    text-align: center;\n}\n</style>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n<style>\nh1 {\n    color: blue;\n    text-align: center;\n}\n</style>\n</head>\n<body>\n<h1>Hello World!</h1>\n</body>\n</html>"
   },
   {
    "id": "l11",
@@ -1122,7 +1122,7 @@
    ],
    "hint": ".center للكلاس و #demo للمعرف.",
    "page": 88,
-   "solution": ".center { color: red; }\n#demo { color: blue; }"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n.center { color: red; }\n#demo { color: blue; }\n</style>\n</head>\n<body>\n<h1 class=\"center\">H1</h1>\n<p class=\"center\">P</p>\n<p id=\"demo\">Demo</p>\n</body>\n</html>"
   },
   {
    "id": "l12",
@@ -1145,7 +1145,7 @@
    ],
    "hint": "font-style: italic; و font-weight: bold;",
    "page": 91,
-   "solution": ".italicThick {\n    font-style: italic;\n    font-weight: bold;\n}"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n.italicThick {\n    font-style: italic;\n    font-weight: bold;\n}\n</style>\n</head>\n<body>\n<p class=\"italicThick\">This paragraph is shown in italic Thick style.</p>\n</body>\n</html>"
   },
   {
    "id": "l13",
@@ -1168,7 +1168,7 @@
    ],
    "hint": "color للون العنصر، وbackground-color للخلفية.",
    "page": 94,
-   "solution": "<p style=\"color:rgb(255, 99, 71); background-color:DodgerBlue;\">First paragraph</p>"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<p style=\"color:rgb(255, 99, 71); background-color:DodgerBlue;\">First paragraph</p>\n</body>\n</html>"
   },
   {
    "id": "l14",
@@ -1197,7 +1197,7 @@
    ],
    "hint": "float: right; و text-align: center; و text-indent: 50px;",
    "page": 97,
-   "solution": "<img src=\"paper.gif\" style=\"float: right;\"/>\n<p style=\"text-align: center; text-indent: 50px;\">...</p>"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<img src=\"paper.gif\" style=\"float: right;\"/>\n<p style=\"text-align: center; text-indent: 50px;\">The image is floating at the right of the P element.</p>\n</body>\n</html>"
   },
   {
    "id": "l15",
@@ -1228,7 +1228,7 @@
    ],
    "hint": "span لجزء داخل عنصر، وdiv حاوية لمجموعة عناصر.",
    "page": 98,
-   "solution": "<p>My mother has <span style=\"color:blue;\">blue</span> eyes.</p>\n<div style=\"background-color:green;\">\n<h2>London</h2>\n<p>London is the capital city of England.</p>\n</div>"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<p>My mother has <span style=\"color:blue;\">blue</span> eyes.</p>\n<div style=\"background-color:green;\">\n<h2>London</h2>\n<p>London is the capital city of England.</p>\n</div>\n</body>\n</html>"
   },
   {
    "id": "l16",
@@ -1248,7 +1248,7 @@
    ],
    "hint": "document.write داخل <script type=\"text/javascript\">.",
    "page": 49,
-   "solution": "<script type=\"text/javascript\">\n document.write(\"<h1>Hello World!</h1>\");\n</script>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<script type=\"text/javascript\">\n document.write(\"<h1>Hello World!</h1>\");\n</script>\n</body>\n</html>"
   },
   {
    "id": "l17",
@@ -1273,7 +1273,7 @@
    ],
    "hint": "var x = 5; و var carname = \"Volvo\"; ثم document.write.",
    "page": 60,
-   "solution": "var x = 5;\nvar carName = \"Volvo\";\ndocument.write(carName);"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar x = 5;\nvar carName = \"Volvo\";\ndocument.write(carName);\n</script>\n</body>\n</html>"
   },
   {
    "id": "l18",
@@ -1292,7 +1292,7 @@
    ],
    "hint": "if (time < 10) { ... } else { ... }",
    "page": 66,
-   "solution": "if (time < 10) {\n  document.write(\"Good morning!\");\n}\nelse {\n  document.write(\"Good day!\");\n}"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar time = 15;\nif (time < 10) {\n  document.write(\"Good morning!\");\n}\nelse {\n  document.write(\"Good day!\");\n}\n</script>\n</body>\n</html>"
   },
   {
    "id": "l19",
@@ -1312,7 +1312,7 @@
    ],
    "hint": "الحدث onclick يُعرّف في وسم HTML ويستدعي alert.",
    "page": 73,
-   "solution": "<button onclick=\"alert('hello');\">اضغطي</button>"
+   "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<button onclick=\"alert('hello');\">اضغطي</button>\n</body>\n</html>"
   },
   {
    "id": "l20",
@@ -1344,7 +1344,7 @@
    ],
    "hint": "for (i = 0; i <= 5; i++) و document.write(\"<br>\").",
    "page": 76,
-   "solution": "var i = 0;\nfor (i = 0; i <= 5; i++)\n{\ndocument.write (\"The number is \" + i);\ndocument.write (\"<br >\");\n}"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar i = 0;\nfor (i = 0; i <= 5; i++)\n{\ndocument.write (\"The number is \" + i);\ndocument.write (\"<br >\");\n}\n</script>\n</body>\n</html>"
   },
   {
    "id": "l21",
@@ -1367,7 +1367,7 @@
    ],
    "hint": "الزيادة i++ داخل الكتلة.",
    "page": 77,
-   "solution": "var i = 0;\nwhile (i <= 5)\n {\n document.write (\"The number is \" + i);\n document.write (\"<br>\");\n i++;\n }"
+   "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar i = 0;\nwhile (i <= 5)\n {\n document.write (\"The number is \" + i);\n document.write (\"<br>\");\n i++;\n }\n</script>\n</body>\n</html>"
   }
  ]
 }

@@ -5,7 +5,8 @@ import { arNum } from '../../components/SceneView'
 import { T } from '../../prompter/Cue'
 import { prompter, questionById, whoseLineById } from '../../prompter/data'
 import { shuffle } from '../../prompter/engine'
-import { Runner, itemHref, itemId, itemText, type Item } from '../../prompter/Runner'
+import { drillById } from '../../drills/data'
+import { Runner, itemHref, itemId, itemScene, itemText, type Item } from '../../prompter/Runner'
 import { mistakes, STREAK_TO_CLEAR } from '../../prompter/store'
 import { PrompterLayout } from './Layout'
 
@@ -13,9 +14,11 @@ const toItem = (id: string): Item | null => {
   const q = questionById.get(id)
   if (q) return { kind: 'q', q }
   const w = whoseLineById.get(id)
-  return w ? { kind: 'w', ...w } : null
+  if (w) return { kind: 'w', ...w }
+  const d = drillById.get(id)
+  return d?.kind === 'bug' ? { kind: 'b', bug: d } : null
 }
-const sceneOf = (it: Item) => (it.kind === 'q' ? it.q.scene : it.line.scene)
+const sceneOf = itemScene
 
 export function MistakesPage() {
   const m = mistakes.use()

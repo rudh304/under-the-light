@@ -278,9 +278,22 @@ for (const s of specs) {
   console.log(`${s.id} | ${TYPES.map((t) => `${pad(f[t], 3)}/${pad(w[t], 3)}`).join(' | ')}`)
 }
 console.log(`المجموع | ${TYPES.map((_, i) => `${pad(tsum.file[i], 3)}/${pad(tsum.site[i], 3)}`).join(' | ')}`)
-console.log(
-  `لمن هذه الجملة؟: ${pr.whose} مجموعة · ${pr.whoseLines} سطرًا · تمارين الأكواد: ${pr.drills.bugs} خطأ · ${pr.drills.parsons} ترتيب · ${pr.drills.live} خشبة حية`,
-)
+console.log(`لمن هذه الجملة؟: ${pr.whose} مجموعة · ${pr.whoseLines} سطرًا`)
+
+const DK = ['bugs', 'parsons', 'live'] as const
+console.log('\nتمارين الأكواد لكل مشهد (ملف/موقع): خطأ في البروفة | ترتيب المشهد | الخشبة الحية')
+const dsum = { file: [0, 0, 0], site: [0, 0, 0] }
+for (const s of specs) {
+  const f = pr.drills.per.get(s.id) ?? { bugs: 0, parsons: 0, live: 0 }
+  const w = pr.drills.site.get(s.id) ?? { bugs: 0, parsons: 0, live: 0 }
+  DK.forEach((k, i) => {
+    dsum.file[i] += f[k]
+    dsum.site[i] += w[k]
+    if (f[k] !== w[k]) err(`${s.id}: تمارين ${k} ملف ${f[k]} / موقع ${w[k]}`)
+  })
+  if (DK.some((k) => f[k] || w[k])) console.log(`${s.id} | ${DK.map((k) => `${pad(f[k], 3)}/${pad(w[k], 3)}`).join(' | ')}`)
+}
+console.log(`المجموع | ${DK.map((_, i) => `${pad(dsum.file[i], 3)}/${pad(dsum.site[i], 3)}`).join(' | ')}`)
 
 if (warnings.length) {
   console.warn(`\n⚠ تنبيهات للعرض على رغد (${warnings.length}):`)

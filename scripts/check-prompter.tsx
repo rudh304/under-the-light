@@ -11,6 +11,9 @@ import { ClozeCard, buildQueue } from '../src/pages/prompter/ClozePage'
 import { displayOrder, isCorrect } from '../src/prompter/engine'
 import { mistakes, record } from '../src/prompter/store'
 import type { Question } from '../src/prompter/types'
+import { SceneDrills } from '../src/drills/SceneDrills'
+import { describe as describeCheck } from '../src/drills/checks'
+import type { Check } from '../src/drills/types'
 
 export const TYPES = ['mcq', 'tf', 'order', 'match', 'cloze'] as const
 export type TypeCounts = Record<(typeof TYPES)[number], number>
@@ -150,7 +153,7 @@ function checkClozeQueue(ids: string[], err: (m: string) => void) {
   if (new Set(q).size !== ids.length || q.length !== ids.length) err('أكملي السطر: الطابور لا يضم كل الأسطر مرة واحدة')
 }
 
-// code-drills.json: المشهد موجود، والحدود صحيحة (يُبنى تدريب الأكواد في المرحلة 2.5)
+// code-drills.json: المشهد موجود، والحدود صحيحة، والصفحة في مشهدها؛ ثم يُرسم كل مشهد ويُعدّ ما يظهر من تمارينه
 interface Drill {
   id: string
   scene: string
@@ -162,17 +165,19 @@ interface Drill {
   distractors?: string[]
   start?: string
   solution?: string
+  task?: string
   checks?: { type: string }[]
 }
 const CHECK_TYPES = new Set([
   'exists', 'count', 'text', 'textContains', 'attr', 'hasAttr', 'noAttr', 'style', 'jsVar',
   'bodyTextContains', 'bodyTextNotContains', 'sourceContains', 'clickAlert',
 ])
-// page خارج صفحات المشهد تنبيه لا يُفشل: تعارض للعرض على رغد، لا نقص
-function checkDrills(specs: SceneSpec[], err: (m: string) => void, warn: (m: string) => void) {
+export type DrillCounts = { bugs: number; parsons: number; live: number }
+// warn محجوز لتعارضات تُعرض على رغد ولا تُفشل
+function checkDrills(specs: SceneSpec[], err: (m: string) => void, _warn: (m: string) => void) {
   const d = loadDrills() as { bugs: Drill[]; parsons: Drill[]; live: Drill[] }
   const ids = new Set<string>()
-  const per = new Map<string, { bugs: number; parsons: number; live: number }>()
+  const per = new Map<string, DrillCounts>()
   for (const kind of ['bugs', 'parsons', 'live'] as const) {
     for (const x of d[kind] ?? []) {
       const e = (m: string) => err(`code-drills ${x.id}: ${m}`)
@@ -184,7 +189,7 @@ function checkDrills(specs: SceneSpec[], err: (m: string) => void, warn: (m: str
         continue
       }
       if (!Number.isInteger(x.page)) e('بلا page')
-      else if (x.page < s.pages[0] || x.page > s.pages[1]) warn(`code-drills ${x.id}: page خارج صفحات ${x.scene}`)
+      else if (x.page < s.pages[0] || x.page > s.pages[1]) e(`page خارج صفحات ${x.scene}`)
       const c = per.get(x.scene) ?? { bugs: 0, parsons: 0, live: 0 }
       c[kind] += 1
       per.set(x.scene, c)
@@ -201,5 +206,20 @@ function checkDrills(specs: SceneSpec[], err: (m: string) => void, warn: (m: str
       }
     }
   }
-  return { bugs: d.bugs.length, parsons: d.parsons.length, live: d.live.length, per }
+  // ما يظهر في الموقع: كل مشهد بتمارينه كما يرسمه SceneDrills
+  const site = new Map<string, DrillCounts>()
+  for (const s of specs) {
+    const html = render(<SceneDrills scene={s.id} />)
+    const shown = textOf(html)
+    if (PAGE_LEAK.test(shown)) err(`${s.id}: رقم صفحة ظاهر في تمارين الأكواد`)
+    site.set(s.id, { bugs: count(html, 'drill-bug'), parsons: count(html, 'drill-parsons'), live: count(html, 'drill-live') })
+    for (const x of [...d.bugs, ...d.parsons, ...d.live].filter((y) => y.scene === s.id)) {
+      const texts = [x.task ?? '', ...(x.lines ?? []), ...(x.distractors ?? [])]
+      if (x.checks) texts.push(...(x.checks as Check[]).map(describeCheck))
+      for (const t of texts) if (!shown.includes(t)) err(`code-drills ${x.id}: «${t}» لا يظهر`)
+    }
+    const editors = count(html, 'editor')
+    if (editors !== (per.get(s.id)?.live ?? 0)) err(`${s.id}: ${editors} محرر للخشبة الحية`)
+  }
+  return { bugs: d.bugs.length, parsons: d.parsons.length, live: d.live.length, per, site }
 }
