@@ -3,6 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildBooklet } from '../src/content/parse'
+import { prepareQuestions } from '../src/prompter/prepare'
+import type { Booklet } from '../src/content/types'
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -12,17 +14,25 @@ export const readContent = (name: string) => readText('content', `${name}.md`)
 export const readClaude = () => readText('CLAUDE.md')
 export const readStory = () => readText('STORY.md')
 export const loadQuestions = () => JSON.parse(readText('content', 'questions.json'))
+export const loadDrills = () => JSON.parse(readText('content', 'code-drills.json'))
 
 export const loadBooklet = () => buildBooklet(readContent, readClaude(), readStory())
+export const loadPrompter = (booklet: Booklet = loadBooklet()) => prepareQuestions(loadQuestions(), booklet)
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     const booklet = loadBooklet()
+    const prompter = loadPrompter(booklet)
     mkdirSync(join(root, 'src', 'data'), { recursive: true })
     writeFileSync(join(root, 'src', 'data', 'booklet.json'), JSON.stringify(booklet))
+    writeFileSync(join(root, 'src', 'data', 'prompter.json'), JSON.stringify(prompter))
     const scenes = booklet.units.flatMap((u) => u.scenes)
     const secs = scenes.reduce((a, s) => a + s.sections.length, 0)
     console.log(`content: ${booklet.units.length} وحدات · ${scenes.length} مشهدًا · ${secs} قسمًا ← src/data/booklet.json`)
+    const lines = prompter.whose.reduce((a, g) => a + g.lines.length, 0)
+    console.log(
+      `prompter: ${prompter.questions.length} سؤالًا · ${prompter.cloze.length} سطرًا للإكمال · ${prompter.whose.length} مجموعة «لمن» (${lines} سطرًا) ← src/data/prompter.json`,
+    )
   } catch (e) {
     console.error((e as Error).message)
     process.exit(1)

@@ -10,9 +10,13 @@ import { DESC_RE } from '../src/content/inline'
 import type { Booklet } from '../src/content/types'
 import { BookletView } from '../src/components/BookletView'
 import { SceneView, UnitIntro } from '../src/components/SceneView'
+import { checkPrompter, PAGE_LEAK, TYPES } from './check-prompter'
 
 const errors: string[] = []
 const err = (m: string) => errors.push(m)
+// تنبيه لا يفشل: تعارض للعرض على رغد، لا نقص في المحتوى
+const warnings: string[] = []
+const warn = (m: string) => warnings.push(m)
 
 // ---------- العد من الملف ----------
 interface Counts {
@@ -186,7 +190,7 @@ const booklet = loadBooklet()
 const full = render(<BookletView booklet={booklet} />)
 
 // لا أرقام صفحات في أي مكان معروض
-const pageLeaks = [...full.replace(/<[^>]+>/g, ' ').matchAll(/.{0,30}ص\s?\d+.{0,20}/g)].map((m) => m[0])
+const pageLeaks = [...full.replace(/<[^>]+>/g, ' ').matchAll(new RegExp(`.{0,30}${PAGE_LEAK.source}.{0,20}`, 'gu'))].map((m) => m[0])
 if (pageLeaks.length) err(`أرقام صفحات ظاهرة في الكتيّب: ${pageLeaks.slice(0, 5).join(' | ')}`)
 
 // ترتيب الوحدات والمشاهد
@@ -245,6 +249,7 @@ for (const r of rows) {
 }
 
 const qs = checkQuestions(booklet)
+const pr = checkPrompter(booklet, specs, err, warn)
 
 // ---------- التقرير ----------
 const pad = (s: string | number, n: number) => String(s).padStart(n)
@@ -260,6 +265,27 @@ for (const r of rows) {
 console.log(`المجموع | ${KEYS.map((k) => `${pad(sum.file[k], 3)}/${pad(sum.site[k], 3)}`).join(' | ')}`)
 console.log(`\nعناوين الوحدات والفصول: ${headingsFile}/${headingsSite} · الأسئلة: ${qs.questions} · مجموعات «لمن هذه الجملة؟»: ${qs.whose} (${qs.whoseLines} سطرًا)`)
 
+console.log(`\nأسئلة الملقّن لكل مشهد ونوع (ملف/موقع): ${TYPES.join(' | ')}`)
+const tsum = { file: [0, 0, 0, 0, 0], site: [0, 0, 0, 0, 0] }
+for (const s of specs) {
+  const f = pr.file.get(s.id)!
+  const w = pr.site.get(s.id)!
+  TYPES.forEach((t, i) => {
+    tsum.file[i] += f[t]
+    tsum.site[i] += w[t]
+    if (f[t] !== w[t]) err(`${s.id}: أسئلة ${t} ملف ${f[t]} / موقع ${w[t]}`)
+  })
+  console.log(`${s.id} | ${TYPES.map((t) => `${pad(f[t], 3)}/${pad(w[t], 3)}`).join(' | ')}`)
+}
+console.log(`المجموع | ${TYPES.map((_, i) => `${pad(tsum.file[i], 3)}/${pad(tsum.site[i], 3)}`).join(' | ')}`)
+console.log(
+  `لمن هذه الجملة؟: ${pr.whose} مجموعة · ${pr.whoseLines} سطرًا · تمارين الأكواد: ${pr.drills.bugs} خطأ · ${pr.drills.parsons} ترتيب · ${pr.drills.live} خشبة حية`,
+)
+
+if (warnings.length) {
+  console.warn(`\n⚠ تنبيهات للعرض على رغد (${warnings.length}):`)
+  for (const w of warnings) console.warn(`  - ${w}`)
+}
 if (errors.length) {
   console.error(`\n✗ check:content فشل (${errors.length}):`)
   for (const e of errors) console.error(`  - ${e}`)

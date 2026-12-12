@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 
-export function Topbar({ title, children }: { title: string; children?: ReactNode }) {
+export function Topbar({ children }: { children?: ReactNode }) {
   return (
     <header className="topbar">
       <a className="skip" href="#main">
@@ -10,8 +10,11 @@ export function Topbar({ title, children }: { title: string; children?: ReactNod
       <Link to="/" className="brand">
         تحت الضوء
       </Link>
-      <span className="topbar-title">{title}</span>
       <div className="topbar-actions">{children}</div>
+      <nav className="topnav" aria-label="أقسام الموقع">
+        <NavLink to="/booklet">كتيّب العرض</NavLink>
+        <NavLink to="/prompter">صندوق الملقّن</NavLink>
+      </nav>
     </header>
   )
 }

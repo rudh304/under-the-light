@@ -160,7 +160,7 @@ export function BookletPage() {
 
   return (
     <>
-      <Topbar title="كتيّب العرض">
+      <Topbar>
         <button type="button" className="toc-toggle" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
           <span aria-hidden="true">☰</span> الفهرس
         </button>
