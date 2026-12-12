@@ -1,4 +1,4 @@
-// خلط العرض وتصحيح الإجابات. نقي، يستخدمه الملقّن الآن والبروفات في المرحلة 3.
+// خلط العرض وتصحيح الإجابات. نقي، يستخدمه صندوق الملقّن وبروفات المشاهد.
 import type { Question } from './types'
 
 export function shuffle<T>(arr: readonly T[], rand: () => number = Math.random): T[] {

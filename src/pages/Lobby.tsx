@@ -48,7 +48,7 @@ export function Lobby() {
             جدول العروض
           </h2>
           <p className="spectator-invite">
-            تبين مراجعة سريعة؟ اجلسي في مقعد المتفرّج{' '}
+            تريدين مراجعة سريعة؟ اجلسي في مقعد المتفرّج{' '}
             <button
               type="button"
               className="invite-chair"

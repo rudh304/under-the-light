@@ -86,7 +86,7 @@ function Note({ b }: { b: NoteBlock }) {
         <span className="note-mark" aria-hidden="true">
           ⚠
         </span>
-        <strong className="note-label">لا تخلطين</strong> <Inline text={b.text} />
+        <strong className="note-label">لا تخلطي</strong> <Inline text={b.text} />
       </p>
     )
   if (b.kind === 'study')

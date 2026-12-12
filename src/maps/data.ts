@@ -171,7 +171,7 @@ function pageTree(): Layout {
   const body = cell('pt-body', [code('<body>')], half + G, y1, half)
   const y2 = Math.max(bottom(head), bottom(body)) + 20
   const title = cell('pt-title', [code('<title>Page title</title>')], 0, y2, half)
-  // أبناء body تحتها مزاحين قليلًا، وخط عمودي على جانبها يتفرع إلى كل ابن
+  // أبناء body تحتها مُزاحةً قليلًا، وخط عمودي على جانبها يتفرع إلى كل ابن
   const kids: Cell[] = []
   const spine = body.x + 7
   let ky = y2
