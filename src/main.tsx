@@ -16,6 +16,7 @@ import './styles.css'
 import './prompter.css'
 import './drills.css'
 import './theater.css'
+import './maps.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

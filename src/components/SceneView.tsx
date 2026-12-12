@@ -1,4 +1,6 @@
 import type { Scene, Unit } from '../content/types'
+import { mapsOf } from '../maps/data'
+import { MapView } from '../maps/MapView'
 import { Blocks } from './Blocks'
 import { Inline } from './Inline'
 
@@ -70,6 +72,9 @@ export function SceneView({ scene }: { scene: Scene }) {
           </h4>
           <Blocks blocks={sec.blocks} />
         </section>
+      ))}
+      {mapsOf(scene.id).map((m) => (
+        <MapView key={m.id} map={m} />
       ))}
     </article>
   )

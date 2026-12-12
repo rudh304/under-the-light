@@ -5,6 +5,9 @@ import { arNum } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
 import { drills, drillsOf } from '../drills/data'
 import { SceneDrills } from '../drills/SceneDrills'
+import { SceneLabs } from '../labs/Labs'
+import { mapsOf } from '../maps/data'
+import { MapView } from '../maps/MapView'
 import { prompter } from '../prompter/data'
 import { MissedList, Runner, type Item } from '../prompter/Runner'
 import { Curtain, FADE_MS, OPEN_MS, reducedMotion } from '../theater/Curtain'
@@ -151,6 +154,10 @@ function Theater({ id }: { id: string }) {
             <SceneStage scene={scene} unit={unit} withIntro={firstInUnit} shots={shots} current={shown} onAdvance={next} />
             {atEnd && (
               <section className="scene-end" aria-label="بعد آخر لقطة">
+                {mapsOf(id).map((m) => (
+                  <MapView key={m.id} map={m} />
+                ))}
+                <SceneLabs scene={id} />
                 {hasDrills && (
                   <section className="scene-drills-wrap" aria-labelledby="sd-t">
                     <h2 className="scene-drills-t" id="sd-t">

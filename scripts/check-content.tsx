@@ -12,6 +12,7 @@ import { BookletView } from '../src/components/BookletView'
 import { SceneView, UnitIntro } from '../src/components/SceneView'
 import { checkPrompter, PAGE_LEAK, TYPES } from './check-prompter'
 import { checkTheater } from './check-theater'
+import { checkMaps } from './check-maps'
 import { loadDrillsData, loadPrompter } from './build-content'
 
 const errors: string[] = []
@@ -254,6 +255,7 @@ const qs = checkQuestions(booklet)
 const pr = checkPrompter(booklet, specs, err, warn)
 const prompterData = loadPrompter(booklet)
 const th = checkTheater(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
+const mp = checkMaps(booklet, err)
 
 // ---------- التقرير ----------
 const pad = (s: string | number, n: number) => String(s).padStart(n)
@@ -301,6 +303,10 @@ console.log(`المجموع | ${DK.map((_, i) => `${pad(dsum.file[i], 3)}/${pad(
 
 console.log(`\nالمسرح: المشهد | اللقطات | أنواع إشارات البروفة في 500 بروفة`)
 for (const r of th) console.log(`${r.id} | ${pad(r.shots, 3)} | ${r.reh}`)
+
+console.log(`
+الخرائط: الخريطة | المشهد | الخانات | ما يُطمس منها`)
+for (const r of mp) console.log(`${r.id} | ${r.scene} | ${pad(r.cells, 3)} | ${pad(r.hideable, 3)}`)
 
 if (warnings.length) {
   console.warn(`\n⚠ تنبيهات للعرض على رغد (${warnings.length}):`)
