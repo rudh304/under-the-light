@@ -11,6 +11,8 @@ import type { Booklet } from '../src/content/types'
 import { BookletView } from '../src/components/BookletView'
 import { SceneView, UnitIntro } from '../src/components/SceneView'
 import { checkPrompter, PAGE_LEAK, TYPES } from './check-prompter'
+import { checkTheater } from './check-theater'
+import { loadDrillsData, loadPrompter } from './build-content'
 
 const errors: string[] = []
 const err = (m: string) => errors.push(m)
@@ -250,6 +252,8 @@ for (const r of rows) {
 
 const qs = checkQuestions(booklet)
 const pr = checkPrompter(booklet, specs, err, warn)
+const prompterData = loadPrompter(booklet)
+const th = checkTheater(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
 
 // ---------- التقرير ----------
 const pad = (s: string | number, n: number) => String(s).padStart(n)
@@ -294,6 +298,9 @@ for (const s of specs) {
   if (DK.some((k) => f[k] || w[k])) console.log(`${s.id} | ${DK.map((k) => `${pad(f[k], 3)}/${pad(w[k], 3)}`).join(' | ')}`)
 }
 console.log(`المجموع | ${DK.map((_, i) => `${pad(dsum.file[i], 3)}/${pad(dsum.site[i], 3)}`).join(' | ')}`)
+
+console.log(`\nالمسرح: المشهد | اللقطات | أنواع إشارات البروفة في 500 بروفة`)
+for (const r of th) console.log(`${r.id} | ${pad(r.shots, 3)} | ${r.reh}`)
 
 if (warnings.length) {
   console.warn(`\n⚠ تنبيهات للعرض على رغد (${warnings.length}):`)

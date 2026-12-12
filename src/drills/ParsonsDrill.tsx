@@ -13,7 +13,8 @@ interface Token {
 
 const isIdentity = (a: number[]) => a.every((v, i) => v === i)
 
-export function ParsonsDrill({ d }: { d: Parsons }) {
+// في البروفة: onDone مرة واحدة بنتيجة أول تحقق، وonNext بدل «حاولي مرة أخرى»
+export function ParsonsDrill({ d, onDone, onNext, nextLabel }: { d: Parsons; onDone?: (correct: boolean) => void; onNext?: () => void; nextLabel?: string }) {
   const tokens: Token[] = [...d.lines, ...d.distractors].map((text, key) => ({ key, text }))
   const initial = () => {
     let s = shuffle(tokens.map((t) => t.key))
@@ -36,8 +37,13 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
     if (focusKey) btnRefs.current.get(focusKey)?.focus()
   }, [focusKey, stage, back])
 
-  const edit = () => setChecked(false)
+  // في البروفة يُقفل الترتيب بعد التحقق
+  const locked = checked && !!onNext
+  const edit = () => {
+    if (!onNext) setChecked(false)
+  }
   const move = (pos: number, dir: -1 | 1) => {
+    if (locked) return
     const to = pos + dir
     if (to < 0 || to >= stage.length) return
     const next = [...stage]
@@ -48,6 +54,7 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
     edit()
   }
   const toBack = (pos: number) => {
+    if (locked) return
     const k = stage[pos]
     setStage(stage.filter((_, i) => i !== pos))
     setBack([...back, k])
@@ -55,6 +62,7 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
     edit()
   }
   const toStage = (pos: number) => {
+    if (locked) return
     const k = back[pos]
     setBack(back.filter((_, i) => i !== pos))
     setStage([...stage, k])
@@ -68,7 +76,7 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
     setDrag(k)
   }
   const onDragMove = (e: RPointerEvent<HTMLElement>) => {
-    if (drag === null || !listRef.current) return
+    if (drag === null || !listRef.current || locked) return
     const items = [...listRef.current.querySelectorAll<HTMLElement>('[data-key]')]
     const others = items.filter((el) => Number(el.dataset.key) !== drag)
     const idx = others.filter((el) => {
@@ -96,7 +104,7 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
   const lineState = (k: number, i: number) => (!checked ? '' : textOf(k) === d.lines[i] ? 'is-ok' : 'is-err')
 
   return (
-    <div className="drill-parsons" data-c="drill-parsons">
+    <div className="drill-parsons" data-c="drill-parsons" data-id={d.id}>
       <p className="drill-task">{d.task}</p>
       <ol className="parsons-stage" ref={listRef} aria-label="الخشبة">
         {stage.map((k, i) => (
@@ -155,10 +163,15 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
         )}
       </div>
       {!checked ? (
-        <button type="button" className="btn btn-main check-btn" onClick={() => {
-          setChecked(true)
-          if (correct) markDone(d.id)
-        }}>
+        <button
+          type="button"
+          className="btn btn-main check-btn"
+          onClick={() => {
+            setChecked(true)
+            if (correct) markDone(d.id)
+            onDone?.(correct)
+          }}
+        >
           تحقّقي
         </button>
       ) : (
@@ -176,8 +189,8 @@ export function ParsonsDrill({ d }: { d: Parsons }) {
           }
           why={d.why}
           href={d.href}
-          onNext={correct ? undefined : reset}
-          nextLabel="حاولي مرة أخرى"
+          onNext={onNext ?? (correct ? undefined : reset)}
+          nextLabel={onNext ? nextLabel : 'حاولي مرة أخرى'}
         />
       )}
     </div>

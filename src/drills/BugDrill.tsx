@@ -57,7 +57,7 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
 
   const correct = chosen === d.answer
   return (
-    <div className="drill-bug" data-c="drill-bug">
+    <div className="drill-bug" data-c="drill-bug" data-id={d.id}>
       <p className="drill-task">{d.task}</p>
       <figure className="code drill-code" dir="ltr">
         <div className="code-scroll">

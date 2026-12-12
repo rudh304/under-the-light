@@ -120,7 +120,7 @@ export function QuestionCue({ q, onDone, onNext, nextLabel, order: fixedOrder }:
   }
 
   return (
-    <section className="cue" data-c="cue" data-type={q.type} aria-label="سؤال">
+    <section className="cue" data-c="cue" data-type={q.type} data-id={q.id} aria-label="سؤال">
       <p className="cue-q" data-c="q">
         <T text={q.q} />
       </p>
@@ -326,7 +326,7 @@ export function WhoseCue({ line, group, onDone, onNext, nextLabel }: { line: Who
     onDone(o === line.owner)
   }
   return (
-    <section className="cue whose" data-c="whose" aria-label="لمن هذه الجملة؟">
+    <section className="cue whose" data-c="whose" data-id={line.id} aria-label="لمن هذه الجملة؟">
       <p className="whose-title">لمن هذه الجملة؟</p>
       <p className="whose-line" data-c="whose-line">
         <T text={line.text} />

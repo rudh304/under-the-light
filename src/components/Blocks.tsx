@@ -1,7 +1,11 @@
 // رسم كتل المحتوى. سمات data-c يعدّها check:content لتطابق ما في الملفات.
-import type { Block, CodeBlock as Code, ListBlock, NoteBlock, TableBlock } from '../content/types'
+import { createContext, useContext } from 'react'
+import type { Block, CodeBlock as Code, LinkTarget, ListBlock, ListItem, NoteBlock, TableBlock } from '../content/types'
 import { isWholeDesc, parseInline } from '../content/inline'
 import { Inline } from './Inline'
+
+// رابط [رابط] إلى قسم آخر: داخل الكتيّب «#قسم»، وفي المشهد إلى الكتيّب نفسه (مفتوح دائمًا)
+export const NoteLinkBase = createContext<(t: LinkTarget) => string>((t) => t.href)
 
 const LANG: Record<string, string> = { html: 'HTML', css: 'CSS', javascript: 'JavaScript' }
 
@@ -55,17 +59,24 @@ export function Table({ b }: { b: TableBlock }) {
   )
 }
 
-function List({ b }: { b: ListBlock }) {
-  const items = b.items.map((it, i) => (
-    <li key={i} value={it.n} data-c="item" className={isWholeDesc(parseInline(it.text)) ? 'is-desc' : undefined}>
+// بند واحد بما تحته؛ className إضافي يستخدمه المشهد لحالة اللقطة
+export function ListItemView({ it, className = '', ...rest }: { it: ListItem; className?: string } & React.LiHTMLAttributes<HTMLLIElement>) {
+  const desc = isWholeDesc(parseInline(it.text)) ? 'is-desc' : ''
+  return (
+    <li value={it.n} data-c="item" className={`${desc} ${className}`.trim() || undefined} {...rest}>
       <Inline text={it.text} />
       {it.children.length > 0 && <Blocks blocks={it.children} />}
     </li>
-  ))
+  )
+}
+
+function List({ b }: { b: ListBlock }) {
+  const items = b.items.map((it, i) => <ListItemView key={i} it={it} />)
   return b.ordered ? <ol className="list">{items}</ol> : <ul className="list">{items}</ul>
 }
 
 function Note({ b }: { b: NoteBlock }) {
+  const linkFor = useContext(NoteLinkBase)
   if (b.kind === 'trap')
     return (
       <p className="note note-trap" data-c="note-trap">
@@ -91,7 +102,7 @@ function Note({ b }: { b: NoteBlock }) {
       </span>
       <Inline text={b.text} />
       {b.targets?.map((t) => (
-        <a key={t.href} className="note-target" href={t.href}>
+        <a key={t.href} className="note-target" href={linkFor(t)}>
           <Inline text={t.label} />
         </a>
       ))}
@@ -99,29 +110,34 @@ function Note({ b }: { b: NoteBlock }) {
   )
 }
 
+// كتلة واحدة (غير القائمة يعرضها المشهد لقطةً واحدة)
+export function BlockView({ b }: { b: Block }) {
+  switch (b.t) {
+    case 'p': {
+      const desc = isWholeDesc(parseInline(b.text))
+      return (
+        <p className={desc ? 'para is-desc' : 'para'}>
+          <Inline text={b.text} />
+        </p>
+      )
+    }
+    case 'list':
+      return <List b={b} />
+    case 'table':
+      return <Table b={b} />
+    case 'code':
+      return <CodeBlock b={b} />
+    case 'note':
+      return <Note b={b} />
+  }
+}
+
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
     <>
-      {blocks.map((b, i) => {
-        switch (b.t) {
-          case 'p': {
-            const desc = isWholeDesc(parseInline(b.text))
-            return (
-              <p key={i} className={desc ? 'para is-desc' : 'para'}>
-                <Inline text={b.text} />
-              </p>
-            )
-          }
-          case 'list':
-            return <List key={i} b={b} />
-          case 'table':
-            return <Table key={i} b={b} />
-          case 'code':
-            return <CodeBlock key={i} b={b} />
-          case 'note':
-            return <Note key={i} b={b} />
-        }
-      })}
+      {blocks.map((b, i) => (
+        <BlockView key={i} b={b} />
+      ))}
     </>
   )
 }

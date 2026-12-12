@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { BookletPage } from './pages/BookletPage'
+import { Lobby } from './pages/Lobby'
+import { SceneRoute } from './pages/ScenePage'
+import { OpeningNight } from './pages/OpeningNight'
 import { PrompterHub } from './pages/prompter/Hub'
 import { ClozePage } from './pages/prompter/ClozePage'
 import { WhosePage } from './pages/prompter/WhosePage'
@@ -12,12 +15,16 @@ import { ScrollTop } from './components/ScrollTop'
 import './styles.css'
 import './prompter.css'
 import './drills.css'
+import './theater.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <ScrollTop />
       <Routes>
+        <Route path="/" element={<Lobby />} />
+        <Route path="/scene/:id" element={<SceneRoute />} />
+        <Route path="/opening" element={<OpeningNight />} />
         <Route path="/booklet" element={<BookletPage />} />
         <Route path="/prompter" element={<PrompterHub />} />
         <Route path="/prompter/cloze" element={<ClozePage />} />
@@ -25,8 +32,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/prompter/rehearsal" element={<RehearsalPage />} />
         <Route path="/prompter/mistakes" element={<MistakesPage />} />
         <Route path="/prompter/code" element={<DrillsPage />} />
-        {/* البهو في المرحلة 3؛ حتى ذلك الحين الكتيّب هو البداية */}
-        <Route path="*" element={<Navigate to="/booklet" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

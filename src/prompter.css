@@ -19,6 +19,9 @@
 .btn:hover:not(:disabled) {
   border-color: var(--brass);
 }
+a.btn {
+  text-decoration: none;
+}
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;

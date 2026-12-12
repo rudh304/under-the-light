@@ -89,6 +89,12 @@ export function checkPrompter(booklet: Booklet, specs: SceneSpec[], err: (m: str
     checkEngine(q, err)
   }
 
+  // البروفة تحتاج إشارتين على الأقل من tf أو order أو match في كل مشهد
+  for (const s of specs) {
+    const n = p.questions.filter((q) => q.scene === s.id && q.type !== 'mcq').length
+    if (n < 2) err(`${s.id}: ${n} سؤال من غير mcq، والبروفة تحتاج اثنين على الأقل`)
+  }
+
   for (const c of p.cloze) {
     checkHref(c.id, c.href, c.scene)
     const html = render(<ClozeCard c={c} revealed onReveal={noop} />)
