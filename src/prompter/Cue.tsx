@@ -2,15 +2,18 @@
 // كل تفاعل بالنقر أو لوحة المفاتيح، بلا سحب.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Inline } from '../components/Inline'
+import { plainText } from '../content/inline'
 import { displayOrder, isCorrect, type Answer } from './engine'
 import type { Match, Mcq, Order, Question, Tf, WhoseGroup, WhoseLine } from './types'
 
-// نص لاتيني خالص (كود أو اسم) يُعرض ltr، وأي نص فيه عربي يبقى rtl
+// نص لاتيني خالص (كود أو اسم) يُعرض ltr، وأي نص فيه عربي يبقى rtl، والكود بين ` يظهر في <code dir="ltr">
 const AR = /[؀-ۿ]/
+export const hasArabic = (s: string) => AR.test(s)
 export function T({ text, className }: { text: string; className?: string }) {
   return (
     <bdi className={className} dir={AR.test(text) ? 'rtl' : 'ltr'}>
-      {text}
+      <Inline text={text} />
     </bdi>
   )
 }
@@ -38,8 +41,16 @@ export function Feedback({
     <div className={`feedback ${correct ? 'is-ok' : 'is-err'}`} ref={ref} tabIndex={-1} role="status" data-c="feedback">
       <p className="verdict">{correct ? 'صح' : 'خطأ'}</p>
       {answer && <div className="fb-answer">{answer}</div>}
-      {why && <p className="fb-why">{why}</p>}
-      {wrong && <p className="fb-wrong">{wrong}</p>}
+      {why && (
+        <p className="fb-why">
+          <Inline text={why} />
+        </p>
+      )}
+      {wrong && (
+        <p className="fb-wrong">
+          <Inline text={wrong} />
+        </p>
+      )}
       <div className="fb-actions">
         <Link className="back-link" to={href}>
           ارجعي للقطة
@@ -215,7 +226,7 @@ function OrderBody({ q, start, result, onCheck }: { q: Order; start: number[]; r
                   className="icon-btn"
                   onClick={() => move(pos, -1)}
                   disabled={pos === 0}
-                  aria-label={`انقلي «${q.items[item]}» للأعلى`}
+                  aria-label={`انقلي «${plainText(q.items[item])}» للأعلى`}
                   ref={(el) => {
                     if (el) refs.current.set(`${item}:-1`, el)
                   }}
@@ -227,7 +238,7 @@ function OrderBody({ q, start, result, onCheck }: { q: Order; start: number[]; r
                   className="icon-btn"
                   onClick={() => move(pos, 1)}
                   disabled={pos === seq.length - 1}
-                  aria-label={`انقلي «${q.items[item]}» للأسفل`}
+                  aria-label={`انقلي «${plainText(q.items[item])}» للأسفل`}
                   ref={(el) => {
                     if (el) refs.current.set(`${item}:1`, el)
                   }}

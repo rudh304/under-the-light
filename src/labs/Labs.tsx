@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CodeBlock } from '../components/Blocks'
 import { Inline } from '../components/Inline'
 import { booklet } from '../content/data'
+import { plainText } from '../content/inline'
 import type { Block, Section } from '../content/types'
 import { Feedback, QuestionCue, T } from '../prompter/Cue'
 import { shuffle } from '../prompter/engine'
 import type { Question } from '../prompter/types'
 import { APP_TYPES, BACKSTAGE, CHAIR, COLORS, COUNTER, LIGHTING, OPERATORS, POPUPS, SEASONS, SEATS } from './texts'
 
-const plain = (s: string) => s.replace(/\*\*/g, '').replace(/`/g, '')
+const plain = plainText
 const sceneOf = (id: string) => booklet.units.flatMap((u) => u.scenes).find((s) => s.id === id)!
 const section = (scene: string, num: string) => sceneOf(scene).sections.find((s) => s.num === num)!
 const secHref = (scene: string, num: string) => `/booklet#${section(scene, num).id}`

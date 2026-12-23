@@ -14,6 +14,8 @@ import type { Question } from '../src/prompter/types'
 import { SceneDrills } from '../src/drills/SceneDrills'
 import { describe as describeCheck } from '../src/drills/checks'
 import type { Check } from '../src/drills/types'
+import { orderOk, slotOk } from '../src/drills/order'
+import { parseInline, plainText } from '../src/content/inline'
 
 export const TYPES = ['mcq', 'tf', 'order', 'match', 'cloze'] as const
 export type TypeCounts = Record<(typeof TYPES)[number], number>
@@ -23,6 +25,18 @@ const render = (el: JSX.Element) => renderToStaticMarkup(<StaticRouter location=
 const decode = (s: string) =>
   s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&amp;/g, '&')
 const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, '\u0001'))
+// النص يظهر كاملًا بلا وسوم العرض، وكل ما بين ` منه يظهر في <code class="ic" dir="ltr"> (لا ينقلب داخل العربي)
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+export function showsAll(id: string, html: string, texts: string[], err: (m: string) => void) {
+  const loose = decode(html.replace(/<[^>]+>/g, ''))
+  for (const t of texts) {
+    if (!loose.includes(plainText(t))) err(`${id}: «${t}» لا يظهر`)
+    for (const seg of parseInline(t)) {
+      if (typeof seg !== 'string' && 'c' in seg && !html.includes(`<code class="ic" dir="ltr">${esc(seg.c)}</code>`) && !html.includes(`<code class="ic ic-nb" dir="ltr">${esc(seg.c)}</code>`))
+        err(`${id}: الكود «${seg.c}» لا يظهر في <code dir="ltr">`)
+    }
+  }
+}
 const count = (html: string, attr: string) => (html.match(new RegExp(`data-c="${attr}"`, 'g')) ?? []).length
 
 // رقم صفحة ظاهر: «ص» كلمة مستقلة يليها رقم (لا «خصائص 1G»)
@@ -57,10 +71,7 @@ export function checkPrompter(booklet: Booklet, specs: SceneSpec[], err: (m: str
   const leak = (id: string, html: string) => {
     if (PAGE_LEAK.test(textOf(html))) err(`${id}: رقم صفحة ظاهر`)
   }
-  const mustShow = (id: string, html: string, texts: string[]) => {
-    const shown = textOf(html)
-    for (const t of texts) if (!shown.includes(t)) err(`${id}: «${t}» لا يظهر`)
-  }
+  const mustShow = (id: string, html: string, texts: string[]) => showsAll(id, html, texts, err)
 
   for (const q of p.questions) {
     checkHref(q.id, q.href, q.scene)
@@ -134,6 +145,35 @@ function checkEngine(q: Question, err: (m: string) => void) {
   if (isCorrect(q, wrongA)) err(`${q.id}: إجابة خاطئة تُقبل`)
 }
 
+// swap: كل تبديل داخل مجموعة يُقبل، والترتيب الأصلي يُقبل، وتبديل سطرين من خارج المجموعات يُرفض
+function checkSwap(lines: string[], swap: number[][], e: (m: string) => void) {
+  const d = { lines, swap }
+  const seen = new Set<number>()
+  for (const g of swap) {
+    if (g.length < 2) e('مجموعة swap أقل من سطرين')
+    for (const i of g) {
+      if (!Number.isInteger(i) || i < 0 || i >= lines.length) e(`swap: ${i} خارج الحدود`)
+      if (seen.has(i)) e(`swap: السطر ${i} مكرر`)
+      seen.add(i)
+    }
+  }
+  if (!orderOk(d, lines)) e('الترتيب الصحيح لا يُقبل')
+  const perms = (a: number[]): number[][] => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])))
+  for (const g of swap)
+    for (const p of perms(g)) {
+      const t = [...lines]
+      g.forEach((pos, k) => (t[pos] = lines[p[k]]))
+      if (!orderOk(d, t) || !t.every((x, i) => slotOk(d, i, x))) e(`swap: الترتيب المسموح ${p.join(',')} لا يُقبل`)
+    }
+  // سطران متجاوران مختلفان ليسا في مجموعة واحدة: تبديلهما خطأ
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (lines[i] === lines[i + 1] || swap.some((g) => g.includes(i) && g.includes(i + 1))) continue
+    const t = [...lines]
+    ;[t[i], t[i + 1]] = [t[i + 1], t[i]]
+    if (orderOk(d, t)) e(`swap: تبديل السطرين ${i} و${i + 1} يُقبل وهو خطأ`)
+  }
+}
+
 // «أخطائي»: الخطأ يضيف، وصحيحتان متتاليتان تُخرجان، وخطأ بينهما يعيد العدّ
 function checkStore(err: (m: string) => void) {
   const id = '__check__'
@@ -168,6 +208,8 @@ interface Drill {
   wrongLine?: number
   fixes?: string[]
   answer?: number
+  alsoWrong?: number[]
+  swap?: number[][]
   distractors?: string[]
   start?: string
   solution?: string
@@ -202,9 +244,11 @@ function checkDrills(specs: SceneSpec[], err: (m: string) => void, _warn: (m: st
       if (kind === 'bugs') {
         if (!x.lines?.length) e('بلا lines')
         if (!Number.isInteger(x.wrongLine) || x.wrongLine! < 0 || x.wrongLine! >= (x.lines?.length ?? 0)) e('wrongLine خارج الحدود')
+        for (const a of x.alsoWrong ?? []) if (!Number.isInteger(a) || a < 0 || a >= (x.lines?.length ?? 0) || a === x.wrongLine) e('alsoWrong خارج الحدود')
         if (!x.fixes?.length || !Number.isInteger(x.answer) || x.answer! < 0 || x.answer! >= x.fixes.length) e('answer خارج الحدود')
       }
       if (kind === 'parsons' && (!x.lines || x.lines.length < 2)) e('أسطر الترتيب أقل من 2')
+      if (kind === 'parsons' && x.lines) checkSwap(x.lines, x.swap ?? [], e)
       if (kind === 'live') {
         if (typeof x.start !== 'string' || typeof x.solution !== 'string') e('بلا start أو solution')
         if (!x.checks?.length) e('بلا checks')
@@ -222,7 +266,7 @@ function checkDrills(specs: SceneSpec[], err: (m: string) => void, _warn: (m: st
     for (const x of [...d.bugs, ...d.parsons, ...d.live].filter((y) => y.scene === s.id)) {
       const texts = [x.task ?? '', ...(x.lines ?? []), ...(x.distractors ?? [])]
       if (x.checks) texts.push(...(x.checks as Check[]).map(describeCheck))
-      for (const t of texts) if (!shown.includes(t)) err(`code-drills ${x.id}: «${t}» لا يظهر`)
+      showsAll(`code-drills ${x.id}`, html, texts, err)
     }
     const editors = count(html, 'editor')
     if (editors !== (per.get(s.id)?.live ?? 0)) err(`${s.id}: ${editors} محرر للخشبة الحية`)

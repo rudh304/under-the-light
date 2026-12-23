@@ -1,8 +1,10 @@
 // «ترتيب المشهد»: بطاقات تُسحب للترتيب، ولكل بطاقة زرّا ↑ ↓ بديلًا للسحب، وزر بين الخشبة و«الكواليس».
-// الأسطر الزائدة (distractors) يجب أن تبقى في الكواليس. المسافات البادئة تُعرض كما هي.
+// الأسطر الزائدة (distractors) يجب أن تبقى في الكواليس، وأسطر swap يجوز تبديلها فيما بينها. المسافات البادئة تُعرض كما هي.
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { Inline } from '../components/Inline'
 import { Feedback } from '../prompter/Cue'
 import { shuffle } from '../prompter/engine'
+import { orderOk, slotOk } from './order'
 import { markDone } from './store'
 import type { Parsons } from './types'
 
@@ -11,14 +13,13 @@ interface Token {
   text: string
 }
 
-const isIdentity = (a: number[]) => a.every((v, i) => v === i)
-
 // في البروفة: onDone مرة واحدة بنتيجة أول تحقق، وonNext بدل «حاولي مرة أخرى»
 export function ParsonsDrill({ d, onDone, onNext, nextLabel }: { d: Parsons; onDone?: (correct: boolean) => void; onNext?: () => void; nextLabel?: string }) {
   const tokens: Token[] = [...d.lines, ...d.distractors].map((text, key) => ({ key, text }))
   const initial = () => {
     let s = shuffle(tokens.map((t) => t.key))
-    for (let k = 0; k < 20 && !d.distractors.length && isIdentity(s); k++) s = shuffle(s)
+    // لا تبدأ البطاقات مرتبة ترتيبًا صحيحًا (ومنه ما تسمح به swap)
+    for (let k = 0; k < 20 && !d.distractors.length && orderOk(d, s.map((i) => tokens[i].text)); k++) s = shuffle(s)
     return s
   }
   const [stage, setStage] = useState<number[]>(initial)
@@ -30,7 +31,7 @@ export function ParsonsDrill({ d, onDone, onNext, nextLabel }: { d: Parsons; onD
   const btnRefs = useRef(new Map<string, HTMLButtonElement>())
 
   const textOf = (k: number) => tokens[k].text
-  const correct = stage.length === d.lines.length && stage.every((k, i) => textOf(k) === d.lines[i])
+  const correct = orderOk(d, stage.map(textOf))
 
   // التركيز يتبع البطاقة بعد تحريكها بالأزرار
   useEffect(() => {
@@ -101,11 +102,13 @@ export function ParsonsDrill({ d, onDone, onNext, nextLabel }: { d: Parsons; onD
   const ref = (key: string) => (el: HTMLButtonElement | null) => {
     if (el) btnRefs.current.set(key, el)
   }
-  const lineState = (k: number, i: number) => (!checked ? '' : textOf(k) === d.lines[i] ? 'is-ok' : 'is-err')
+  const lineState = (k: number, i: number) => (!checked ? '' : slotOk(d, i, textOf(k)) ? 'is-ok' : 'is-err')
 
   return (
     <div className="drill-parsons" data-c="drill-parsons" data-id={d.id}>
-      <p className="drill-task">{d.task}</p>
+      <p className="drill-task">
+        <Inline text={d.task} />
+      </p>
       <ol className="parsons-stage" ref={listRef} aria-label="الخشبة">
         {stage.map((k, i) => (
           <li key={k} data-key={k} className={`parsons-card ${lineState(k, i)} ${drag === k ? 'is-drag' : ''}`}>

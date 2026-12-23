@@ -1,7 +1,7 @@
 // npm run check:content
 // يعدّ ما في content/u*.md سطرًا سطرًا (مستقلًا عن المحلل) ويقارنه بما يظهر فعلًا في الكتيّب المرسوم بالمكونات نفسها،
 // لكل مشهد: الأقسام والبنود وصفوف الجداول وكتل الكود والوسوم والأوصاف، والكود حرفيًا، وكل كلمة بعددها.
-// ويتأكد ألا يظهر رقم صفحة، وأن الوحدات 1 ← 4، وأن page كل سؤال داخل صفحات مشهده في جدول CLAUDE.md. يفشل عند أي نقص.
+// ويتأكد ألا يظهر رقم صفحة، وأن كل كود داخل نص عربي بين ` (check-bidi)، وأن الوحدات 1 ← 4، وأن page كل سؤال داخل صفحات مشهده في جدول CLAUDE.md. يفشل عند أي نقص.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
 import { loadQuestions, readClaude, readContent } from './build-content'
@@ -13,6 +13,7 @@ import { SceneView, UnitIntro } from '../src/components/SceneView'
 import { checkPrompter, PAGE_LEAK, TYPES } from './check-prompter'
 import { checkTheater } from './check-theater'
 import { checkMaps } from './check-maps'
+import { checkBidi } from './check-bidi'
 import { loadBookletWithIcons, loadDrillsData, loadPrompter } from './build-content'
 
 const errors: string[] = []
@@ -279,6 +280,7 @@ const pr = checkPrompter(booklet, specs, err, warn)
 const prompterData = loadPrompter(booklet)
 const th = checkTheater(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
 const mp = checkMaps(booklet, err)
+const bidi = checkBidi(err)
 
 // ---------- التقرير ----------
 const pad = (s: string | number, n: number) => String(s).padStart(n)
@@ -330,6 +332,9 @@ for (const r of th) console.log(`${r.id} | ${pad(r.shots, 3)} | ${r.reh}`)
 console.log(`
 الخرائط: الخريطة | المشهد | الخانات | ما يُطمس منها`)
 for (const r of mp) console.log(`${r.id} | ${r.scene} | ${pad(r.cells, 3)} | ${pad(r.hideable, 3)}`)
+
+console.log(`
+اتجاه الكود داخل العربي: فُحص ${bidi} نصًا (الأسئلة والتمارين والمحتوى والخرائط والمعامل)`)
 
 if (warnings.length) {
   console.warn(`\n⚠ تنبيهات للعرض على رغد (${warnings.length}):`)

@@ -1,4 +1,5 @@
 // تمارين مشهد واحد بأنواعها الثلاثة. يُستخدم في صندوق الملقّن، وبعد آخر لقطة في المشهد.
+import { plainText } from '../content/inline'
 import { record } from '../prompter/store'
 import { BugDrill } from './BugDrill'
 import { drills } from './data'
@@ -11,7 +12,7 @@ export const KIND_NAMES = { bug: 'خطأ في البروفة', parsons: 'ترت�
 
 function Card({ d, done, children }: { d: Drill; done: boolean; children: React.ReactNode }) {
   return (
-    <article className={`drill ${done ? 'is-done' : ''}`} id={`drill-${d.id}`} aria-label={d.task}>
+    <article className={`drill ${done ? 'is-done' : ''}`} id={`drill-${d.id}`} aria-label={plainText(d.task)}>
       {done && (
         <span className="drill-done" aria-label="أُنجز">
           ✓

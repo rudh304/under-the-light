@@ -29,8 +29,8 @@ export const BACKSTAGE = {
     { code: '<h1>My First Heading</h1>', place: 'body' as const, show: 'My First Heading' },
     { code: '<p>My first paragraph.</p>', place: 'body' as const, show: 'My first paragraph.' },
   ],
-  titleLine: 'يحدد العنصر <title> عنوانًا لصفحة HTML (الذي يظهر في شريط عنوان المتصفح أو في علامة تبويب الصفحة)',
-  bodyLine: 'العنصر <body> هو عبارة عن حاوية لجميع المحتويات المرئية داخل الصفحة',
+  titleLine: 'يحدد العنصر `<title>` عنوانًا لصفحة HTML (الذي يظهر في شريط عنوان المتصفح أو في علامة تبويب الصفحة)',
+  bodyLine: 'العنصر `<body>` هو عبارة عن حاوية لجميع المحتويات المرئية داخل الصفحة',
 }
 
 // 6. مخطط المقاعد (s09): خلايا مثال الجدول

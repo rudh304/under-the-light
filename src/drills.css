@@ -167,6 +167,15 @@
   text-align: left;
   white-space: pre-wrap;
 }
+/* الملاحظة العربية بعد سطر الكود: سطر واحد rtl بخط القراءة، والوسم فيها بخط الكود */
+.fix-note {
+  display: inline-block;
+  font-family: var(--f-body);
+  white-space: nowrap;
+}
+.fix-note bdi {
+  font-family: var(--f-mono);
+}
 .fb-code {
   margin: 0.4rem 0 0;
   padding: 0.6rem 0.8rem;
@@ -309,6 +318,16 @@
   flex: none;
   width: 1.2em;
   text-align: center;
+}
+/* الحلقة التي أوقفها الحارس: سطر بلون الخطأ، ولا يأخذ مكانًا وهو فارغ */
+.loop-stop {
+  margin: 0 0 0.75rem;
+  padding: 0.4rem 0.8rem;
+  border-inline-start: 3px solid var(--err);
+  color: var(--err);
+}
+.loop-stop:empty {
+  display: none;
 }
 .curtain-up {
   margin: 0 0 0.75rem;

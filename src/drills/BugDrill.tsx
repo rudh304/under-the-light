@@ -1,6 +1,7 @@
-// «خطأ في البروفة»: الخطوة 1 النقر على السطر الخاطئ، والخطوة 2 اختيار التصحيح (مخلوطة)
+// «خطأ في البروفة»: الخطوة 1 النقر على السطر الخاطئ (أو سطر من alsoWrong)، والخطوة 2 اختيار التصحيح (مخلوطة)
 import { useState } from 'react'
-import { Feedback } from '../prompter/Cue'
+import { Inline } from '../components/Inline'
+import { Feedback, hasArabic } from '../prompter/Cue'
 import { shuffle } from '../prompter/engine'
 import { markDone } from './store'
 import type { Bug } from './types'
@@ -13,9 +14,37 @@ interface Props {
   nextLabel?: string
 }
 
+// تصحيح يبدأ بكلمة عربية تعليمةٌ (rtl، والكود فيها بين `)، وغيره سطر كود يُعرض كما هو.
+// وملاحظة عربية بين قوسين بعد سطر الكود، مثل «(وإغلاقها </ol>)»، تُعزل rtl والوسم فيها ltr
+const isNote = (fix: string) => hasArabic(fix.trimStart()[0] ?? '')
+const TAIL = /^(.*?)(\s{2,})(\(.*[؀-ۿ].*\))$/
+function Fix({ text }: { text: string }) {
+  if (isNote(text)) return <Inline text={text} />
+  const m = text.match(TAIL)
+  if (!m) return <>{text}</>
+  return (
+    <>
+      {m[1]}
+      {m[2]}
+      <bdi dir="rtl" className="fix-note">
+        {m[3].split(/(<\/?[a-zA-Z][^>]*>)/).map((p, i) =>
+          i % 2 ? (
+            <bdi key={i} dir="ltr">
+              {p}
+            </bdi>
+          ) : (
+            p
+          ),
+        )}
+      </bdi>
+    </>
+  )
+}
+
 export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
   const [fixOrder, setFixOrder] = useState(() => shuffle(d.fixes.map((_, i) => i)))
-  const [found, setFound] = useState(false)
+  // السطر الخاطئ الذي نُقر عليه، فيضيئه الضوء
+  const [found, setFound] = useState<number | null>(null)
   const [miss, setMiss] = useState<{ line: number; n: number } | null>(null)
   const [chosen, setChosen] = useState<number | null>(null)
   const [reported, setReported] = useState(false)
@@ -28,9 +57,9 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
   }
 
   const tapLine = (i: number) => {
-    if (found || done) return
-    if (i === d.wrongLine) {
-      setFound(true)
+    if (found !== null || done) return
+    if (i === d.wrongLine || d.alsoWrong.includes(i)) {
+      setFound(i)
       setMiss(null)
     } else {
       setMiss((m) => ({ line: i, n: (m?.n ?? 0) + 1 }))
@@ -48,7 +77,7 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
   }
 
   const retry = () => {
-    setFound(false)
+    setFound(null)
     setChosen(null)
     setMiss(null)
     setFixOrder(shuffle(d.fixes.map((_, i) => i)))
@@ -56,15 +85,18 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
   }
 
   const correct = chosen === d.answer
+  const answer = d.fixes[d.answer]
   return (
     <div className="drill-bug" data-c="drill-bug" data-id={d.id}>
-      <p className="drill-task">{d.task}</p>
+      <p className="drill-task">
+        <Inline text={d.task} />
+      </p>
       <figure className="code drill-code" dir="ltr">
         <div className="code-scroll">
           <pre>
             <code>
               {d.lines.map((l, i) => {
-                const lit = found && i === d.wrongLine
+                const lit = found === i
                 const missed = miss?.line === i
                 return (
                   <button
@@ -72,7 +104,7 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
                     type="button"
                     className={`ln ln-btn ${lit ? 'is-lit' : ''} ${missed ? 'is-miss' : ''}`}
                     onClick={() => tapLine(i)}
-                    aria-disabled={found || done}
+                    aria-disabled={found !== null || done}
                     aria-label={`السطر ${i + 1}: ${l.trim() || 'فارغ'}`}
                   >
                     {l}
@@ -85,20 +117,20 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
         </div>
       </figure>
       <p className="drill-status" role="status">
-        {miss && !found ? 'ليس هذا' : found && !done ? 'اختاري التصحيح:' : ''}
+        {miss && found === null ? 'ليس هذا' : found !== null && !done ? 'اختاري التصحيح:' : ''}
       </p>
-      {found && (
+      {found !== null && (
         <ul className="options fixes">
           {fixOrder.map((f) => (
             <li key={f}>
               <button
                 type="button"
-                className={`option option-code ${done ? (f === d.answer ? 'is-ok' : f === chosen ? 'is-err' : 'is-off') : ''}`}
+                className={`option ${isNote(d.fixes[f]) ? '' : 'option-code'} ${done ? (f === d.answer ? 'is-ok' : f === chosen ? 'is-err' : 'is-off') : ''}`}
                 onClick={() => pick(f)}
                 disabled={done}
-                dir="ltr"
+                dir={isNote(d.fixes[f]) ? 'rtl' : 'ltr'}
               >
-                {d.fixes[f]}
+                <Fix text={d.fixes[f]} />
               </button>
             </li>
           ))}
@@ -110,7 +142,14 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
           answer={
             !correct && (
               <p>
-                التصحيح: <code className="ic" dir="ltr">{d.fixes[d.answer]}</code>
+                التصحيح:{' '}
+                {isNote(answer) ? (
+                  <Inline text={answer} />
+                ) : (
+                  <code className="ic" dir="ltr">
+                    <Fix text={answer} />
+                  </code>
+                )}
               </p>
             )
           }

@@ -64,5 +64,8 @@ export function parseInline(s: string, inDesc = false): InlineNode[] {
   return out
 }
 
+// النص بلا وسوم العرض: لـ aria-label وما يُقرأ نصًا خالصًا
+export const plainText = (s: string) => s.replace(/\*\*/g, '').replace(/`/g, '')
+
 // وصف يملأ السطر كله: يُعرض البند أو الفقرة كلها بخط الوصف
 export const isWholeDesc = (nodes: InlineNode[]) => nodes.length === 1 && typeof nodes[0] !== 'string' && 'd' in nodes[0]

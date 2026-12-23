@@ -47,10 +47,23 @@ export function prepareDrills(raw: Record<'bugs' | 'parsons' | 'live', Raw[]>, b
   const bugs: Bug[] = (raw.bugs ?? []).map((r) => {
     const b = base(r)
     if (!isStrs(r.lines, 1)) fail(b.id, 'lines ناقصة')
-    if (!isIdx(r.wrongLine, (r.lines as string[]).length)) fail(b.id, 'wrongLine خارج الحدود')
+    const len = (r.lines as string[]).length
+    if (!isIdx(r.wrongLine, len)) fail(b.id, 'wrongLine خارج الحدود')
+    const also = r.alsoWrong ?? []
+    if (!Array.isArray(also) || also.some((x) => !isIdx(x, len) || x === r.wrongLine) || new Set(also).size !== also.length)
+      fail(b.id, 'alsoWrong غير صالحة')
     if (!isStrs(r.fixes, 2) || !isIdx(r.answer, (r.fixes as string[]).length)) fail(b.id, 'answer خارج الحدود')
     if (!isStr(r.why)) fail(b.id, 'بلا why')
-    return { ...b, kind: 'bug', lines: r.lines as string[], wrongLine: r.wrongLine as number, fixes: r.fixes as string[], answer: r.answer as number, why: r.why as string }
+    return {
+      ...b,
+      kind: 'bug',
+      lines: r.lines as string[],
+      wrongLine: r.wrongLine as number,
+      alsoWrong: also as number[],
+      fixes: r.fixes as string[],
+      answer: r.answer as number,
+      why: r.why as string,
+    }
   })
 
   const parsons: Parsons[] = (raw.parsons ?? []).map((r) => {
@@ -58,7 +71,20 @@ export function prepareDrills(raw: Record<'bugs' | 'parsons' | 'live', Raw[]>, b
     if (!isStrs(r.lines, 2)) fail(b.id, 'lines ناقصة')
     if (r.distractors !== undefined && !isStrs(r.distractors, 1)) fail(b.id, 'distractors غير صالحة')
     if (!isStr(r.why)) fail(b.id, 'بلا why')
-    return { ...b, kind: 'parsons', lines: r.lines as string[], distractors: (r.distractors as string[]) ?? [], why: r.why as string }
+    // swap: كل مجموعة سطران على الأقل داخل الحدود، ولا يقع سطر في مجموعتين
+    const swap = r.swap ?? []
+    const len = (r.lines as string[]).length
+    const seen = new Set<number>()
+    if (!Array.isArray(swap)) fail(b.id, 'swap غير صالحة')
+    for (const g of swap as unknown[]) {
+      if (!Array.isArray(g) || g.length < 2) fail(b.id, 'مجموعة swap أقل من سطرين')
+      for (const x of g as unknown[]) {
+        if (!isIdx(x, len)) fail(b.id, `swap: ${String(x)} خارج الحدود`)
+        if (seen.has(x as number)) fail(b.id, `swap: السطر ${String(x)} مكرر`)
+        seen.add(x as number)
+      }
+    }
+    return { ...b, kind: 'parsons', lines: r.lines as string[], distractors: (r.distractors as string[]) ?? [], swap: swap as number[][], why: r.why as string }
   })
 
   const live: Live[] = (raw.live ?? []).map((r) => {

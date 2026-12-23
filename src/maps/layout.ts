@@ -70,19 +70,36 @@ function textWidth(s: string, mono: boolean) {
   return w
 }
 
+// الكود بين ` داخل نص عربي: عزل ltr (LRI … PDI) فلا تنقلب رموزه، ويُغلق العزل في آخر كل سطر ويُفتح في التالي
+const LRI = '⁦'
+const PDI = '⁩'
+function isolate(lines: string[]): string[] {
+  let open = false
+  return lines.map((s) => {
+    let out = open ? LRI : ''
+    for (const ch of s) {
+      if (ch === '`') {
+        open = !open
+        out += open ? LRI : PDI
+      } else out += ch
+    }
+    return open ? out + PDI : out
+  })
+}
+
 function wrap(t: Text, max: number): Line[] {
   const words = t.t.split(' ')
   const out: string[] = []
   let cur = ''
   for (const w of words) {
     const next = cur ? `${cur} ${w}` : w
-    if (cur && textWidth(next, !!t.mono) > max) {
+    if (cur && textWidth(next.replace(/`/g, ''), !!t.mono) > max) {
       out.push(cur)
       cur = w
     } else cur = next
   }
   if (cur) out.push(cur)
-  return out.map((s) => ({ t: s, rtl: !t.mono && AR.test(t.t), mono: !!t.mono, strong: !!t.strong }))
+  return isolate(out).map((s) => ({ t: s, rtl: !t.mono && AR.test(t.t), mono: !!t.mono, strong: !!t.strong }))
 }
 
 export function linesOf(texts: TextIn[], w: number): Line[] {

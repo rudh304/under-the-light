@@ -223,7 +223,7 @@ const selectors = () =>
     colW: (W - 12) / 3,
     colHeads: [code('p'), code('.center'), code('#demo')],
     rows: [
-      [['لجميع العناصر التي تملك نفس الاسم'], ['كل عنصر يستخدم class="center"'], ['للوسم الذي يملك id قيمته demo']],
+      [['لجميع العناصر التي تملك نفس الاسم'], ['كل عنصر يستخدم `class="center"`'], ['للوسم الذي يملك id قيمته demo']],
       [[code('P is selected.'), code('Nested P is also selected.')], [code('H1 is selected'), code('P is selected.')], [code('This P is selected.')]],
     ],
   })

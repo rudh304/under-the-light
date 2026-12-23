@@ -17,18 +17,18 @@
    ],
    "wrongLine": 5,
    "fixes": [
-    "انقلي <title> إلى داخل <head>",
-    "احذفي <!DOCTYPE html>",
-    "غيّري <title> إلى <h2>"
+    "انقلي `<title>` إلى داخل `<head>`",
+    "احذفي `<!DOCTYPE html>`",
+    "غيّري `<title>` إلى `<h2>`"
    ],
    "answer": 0,
-   "why": "العنصر <title> مكانه داخل <head>، ويظهر في شريط عنوان المتصفح أو علامة تبويب الصفحة.",
+   "why": "العنصر `<title>` مكانه داخل `<head>`، ويظهر في شريط عنوان المتصفح أو علامة تبويب الصفحة.",
    "page": 7
   },
   {
    "id": "b02",
    "scene": "s07",
-   "task": "نريد عرض علامة أقل من (<) كنص. أين الخطأ؟",
+   "task": "نريد عرض علامة أقل من (`<`) كنص. أين الخطأ؟",
    "lines": [
     "<p>5 < 8</p>"
    ],
@@ -39,7 +39,7 @@
     "<p>5 &amp; 8</p>"
    ],
    "answer": 0,
-   "why": "العلامة < محجوزة في HTML وقد يخلطها المستعرض مع الوسوم، فتُكتب بالكيان &lt; أو &#60;.",
+   "why": "العلامة `<` محجوزة في HTML وقد يخلطها المستعرض مع الوسوم، فتُكتب بالكيان `&lt;` أو `&#60;`.",
    "page": 11
   },
   {
@@ -74,7 +74,7 @@
     "<p><em>هذا النص عريض</em></p>"
    ],
    "answer": 0,
-   "why": "<b> و<strong> للعريض، أما <i> و<em> فللمائل.",
+   "why": "`<b>` و`<strong>` للعريض، أما `<i>` و`<em>` فللمائل.",
    "page": 13
   },
   {
@@ -126,13 +126,16 @@
     "</table>"
    ],
    "wrongLine": 2,
+   "alsoWrong": [
+    3
+   ],
    "fixes": [
     "        <th>ID</th>  (وكذلك Name)",
     "        <tr>ID</tr>",
     "        <caption>ID</caption>"
    ],
    "answer": 0,
-   "why": "<th> خلية عنوان تظهر عريضة وفي المنتصف، و<td> خلية بيانات.",
+   "why": "`<th>` خلية عنوان تظهر عريضة وفي المنتصف، و`<td>` خلية بيانات.",
    "page": 22
   },
   {
@@ -152,7 +155,7 @@
     "<table>  (وإغلاقها </table>)"
    ],
    "answer": 0,
-   "why": "<ol> للقائمة المرتبة التي تظهر رقمًا لكل عنصر، و<ul> للقائمة غير المرتبة.",
+   "why": "`<ol>` للقائمة المرتبة التي تظهر رقمًا لكل عنصر، و`<ul>` للقائمة غير المرتبة.",
    "page": 24
   },
   {
@@ -192,7 +195,7 @@
     "    <input type=\"hidden\"><br>"
    ],
    "answer": 0,
-   "why": "type=\"password\" مربع نص مخصص لكلمة المرور لا يظهر الحرف المدخل ويظهر *.",
+   "why": "`type=\"password\"` مربع نص مخصص لكلمة المرور لا يظهر الحرف المدخل ويظهر *.",
    "page": 30
   },
   {
@@ -271,9 +274,9 @@
    ],
    "wrongLine": 4,
    "fixes": [
-    "انقلي <link> إلى داخل <head>",
-    "غيّري <link> إلى <style>",
-    "احذفي rel=\"stylesheet\""
+    "انقلي `<link>` إلى داخل `<head>`",
+    "غيّري `<link>` إلى `<style>`",
+    "احذفي `rel=\"stylesheet\"`"
    ],
    "answer": 0,
    "why": "العنصر link الذي يضمّن الملف الخارجي يجب وضعه في العنصر head.",
@@ -298,7 +301,7 @@
     "    *demo {"
    ],
    "answer": 0,
-   "why": "لتحديد العنصر عن طريق id نكتب # ويليها قيمة id. والنقطة للكلاس.",
+   "why": "لتحديد العنصر عن طريق id نكتب `#` ويليها قيمة id. والنقطة للكلاس.",
    "page": 88
   },
   {
@@ -315,7 +318,7 @@
     "<h1 style=\"blue; center;\">Hello World!</h1>"
    ],
    "answer": 0,
-   "why": "الخاصية ثم نقطتان ثم القيمة، وفاصلة منقوطة ; بعد كل خاصية.",
+   "why": "الخاصية ثم نقطتان ثم القيمة، وفاصلة منقوطة `;` بعد كل خاصية.",
    "page": 83
   },
   {
@@ -394,7 +397,7 @@
     "  <code type=\"text/javascript\">"
    ],
    "answer": 0,
-   "why": "يستخدم الوسم <script> لوضع كود جافاسكريبت داخل صفحات HTML.",
+   "why": "يستخدم الوسم `<script>` لوضع كود جافاسكريبت داخل صفحات HTML.",
    "page": 48
   },
   {
@@ -449,7 +452,7 @@
     "if (r != true)   {"
    ],
    "answer": 0,
-   "why": "== عامل التساوي للمقارنة، أما = فيُسند قيمة.",
+   "why": "`==` عامل التساوي للمقارنة، أما `=` فيُسند قيمة.",
    "page": 69
   },
   {
@@ -485,7 +488,7 @@
     "var name=prompt (\"Harry Potter\");"
    ],
    "answer": 0,
-   "why": "prompt هي نافذة الإدخال، وشكلها العام prompt(\"sometext\", \"defaultvalue\").",
+   "why": "prompt هي نافذة الإدخال، وشكلها العام `prompt(\"sometext\", \"defaultvalue\")`.",
    "page": 71
   },
   {
@@ -502,12 +505,12 @@
    ],
    "wrongLine": 5,
    "fixes": [
-    "أضيفي سطر  i++;  قبل القوس }",
+    "أضيفي سطر  `i++;`  قبل القوس `}`",
     "غيّري while إلى if",
-    "احذفي القوس }"
+    "احذفي القوس `}`"
    ],
    "answer": 0,
-   "why": "في while تُكتب الزيادة i++ داخل الكتلة، وإلا يبقى i = 0 والشرط متحقق دائمًا.",
+   "why": "في while تُكتب الزيادة `i++` داخل الكتلة، وإلا يبقى `i = 0` والشرط متحقق دائمًا.",
    "page": 77
   },
   {
@@ -527,7 +530,7 @@
     "for i = 0; i <= 5; i++"
    ],
    "answer": 0,
-   "why": "الأجزاء الثلاثة داخل أقواس for مفصولة بالفاصلة المنقوطة (;).",
+   "why": "الأجزاء الثلاثة داخل أقواس for مفصولة بالفاصلة المنقوطة (`;`).",
    "page": 76
   }
  ],
@@ -559,6 +562,12 @@
     "<a href=\"#section2\">Go to Section 2</a>",
     "<h2 id=\"section2\">Section 2</h2>"
    ],
+   "swap": [
+    [
+     0,
+     1
+    ]
+   ],
    "why": "الرابط بـ # يليه id، والعنصر يحمل id نفسه.",
    "page": 15,
    "distractors": [
@@ -582,7 +591,7 @@
     "    </tr>",
     "</table>"
    ],
-   "why": "<caption> داخل <table>، والصفوف <tr> فيها <th> للعناوين أو <td> للبيانات.",
+   "why": "`<caption>` داخل `<table>`، والصفوف `<tr>` فيها `<th>` للعناوين أو `<td>` للبيانات.",
    "page": 23
   },
   {
@@ -600,7 +609,7 @@
     "    <li>Back-End</li>",
     "</ol>"
    ],
-   "why": "القائمة الفرعية تُعرّف داخل العنصر <li> نفسه.",
+   "why": "القائمة الفرعية تُعرّف داخل العنصر `<li>` نفسه.",
    "page": 24
   },
   {
@@ -616,7 +625,7 @@
     "    <input type=\"submit\" value=\"Login\">",
     "</form>"
    ],
-   "why": "عناصر النموذج تُكتب كمحتوى للعنصر <form>.",
+   "why": "عناصر النموذج تُكتب كمحتوى للعنصر `<form>`.",
    "page": 29
   },
   {
@@ -630,7 +639,14 @@
     "  <option value=\"fiat\" selected>Fiat</option>",
     "</select>"
    ],
-   "why": "<option> يكتب داخل <select>.",
+   "swap": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "why": "`<option>` يكتب داخل `<select>`.",
    "page": 35
   },
   {
@@ -652,7 +668,13 @@
     "    </body>",
     "</html>"
    ],
-   "why": "العنصر <style> وبداخله خصائص CSS للعناصر.",
+   "swap": [
+    [
+     4,
+     5
+    ]
+   ],
+   "why": "العنصر `<style>` وبداخله خصائص CSS للعناصر.",
    "page": 84
   },
   {
@@ -664,6 +686,12 @@
     "    color: red;",
     "    text-align: center;",
     "}"
+   ],
+   "swap": [
+    [
+     1,
+     2
+    ]
    ],
    "why": "نقطة ثم اسم الكلاس، والخصائص بين القوسين.",
    "page": 87,
@@ -680,6 +708,12 @@
     "    background-image:url(\"img_tree.gif\"), url(\"paper.gif\");",
     "    background-repeat: no-repeat, repeat;",
     "}"
+   ],
+   "swap": [
+    [
+     1,
+     2
+    ]
    ],
    "why": "مثال خصائص الخلفيات.",
    "page": 96
@@ -711,7 +745,7 @@
     "   //-->",
     "  </script>"
    ],
-   "why": "<!-- في بداية الكود و //--> في نهايته.",
+   "why": "`<!--` في بداية الكود و `//-->` في نهايته.",
    "page": 51
   },
   {
@@ -723,6 +757,16 @@
     "var carName;",
     "x = 5;",
     "carName = \"Volvo\";"
+   ],
+   "swap": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ]
    ],
    "why": "نعلن بـ var أولًا ثم نسند القيم.",
    "page": 60
@@ -803,7 +847,13 @@
     " i++;",
     " }"
    ],
-   "why": "الزيادة i++ داخل الكتلة.",
+   "swap": [
+    [
+     4,
+     5
+    ]
+   ],
+   "why": "الزيادة `i++` داخل الكتلة.",
    "page": 77,
    "distractors": [
     "for (i = 0; i <= 5; i++)"
@@ -835,14 +885,14 @@
      "selector": "body p"
     }
    ],
-   "hint": "<title> داخل <head>، والمحتوى المرئي داخل <body>.",
+   "hint": "`<title>` داخل `<head>`، والمحتوى المرئي داخل `<body>`.",
    "page": 7,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n<title>My Page</title>\n</head>\n<body>\n<h1>My First Heading</h1>\n<p>My first paragraph.</p>\n</body>\n</html>"
   },
   {
    "id": "l02",
    "scene": "s07",
-   "task": "داخل فقرة واحدة: اكتبي كلمة عريضة بـ <b> وكلمة مائلة بـ <i>، وانزلي لسطر جديد بـ <br>.",
+   "task": "داخل فقرة واحدة: اكتبي كلمة عريضة بـ `<b>` وكلمة مائلة بـ `<i>`، وانزلي لسطر جديد بـ `<br>`.",
    "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
    "checks": [
     {
@@ -879,7 +929,7 @@
      "equals": "#section2"
     }
    ],
-   "hint": "href=\"#section2\" و id=\"section2\".",
+   "hint": "`href=\"#section2\"` و `id=\"section2\"`.",
    "page": 15,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<a href=\"#section2\">Go to Section 2</a>\n<h2 id=\"section2\">Section 2</h2>\n</body>\n</html>"
   },
@@ -944,7 +994,7 @@
      "min": 2
     }
    ],
-   "hint": "<table> ثم <tr> فيها <th>، ثم <tr> فيها <td>.",
+   "hint": "`<table>` ثم `<tr>` فيها `<th>`، ثم `<tr>` فيها `<td>`.",
    "page": 23,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<table border=\"1\">\n  <tr><th>ID</th><th>Name</th></tr>\n  <tr><td>1</td><td>Mhamad Harmush</td></tr>\n</table>\n</body>\n</html>"
   },
@@ -969,7 +1019,7 @@
      "min": 2
     }
    ],
-   "hint": "القائمة الفرعية تُعرّف داخل <li> نفسه.",
+   "hint": "القائمة الفرعية تُعرّف داخل `<li>` نفسه.",
    "page": 25,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<ul>\n  <li>Front-End\n    <ol>\n      <li>HTML</li>\n      <li>CSS</li>\n    </ol>\n  </li>\n  <li>Back-End</li>\n</ul>\n</body>\n</html>"
   },
@@ -1030,7 +1080,7 @@
      "selector": "form input[type=submit]"
     }
    ],
-   "hint": "type=\"email\" و required و type=\"submit\".",
+   "hint": "`type=\"email\"` و `required` و `type=\"submit\"`.",
    "page": 31,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<form action=\"/action_page.php\" method=\"post\">\n  Enter your email:\n  <input type=\"email\" name=\"email\" required>\n  <input type=\"submit\" value=\"Submit\">\n</form>\n</body>\n</html>"
   },
@@ -1066,7 +1116,7 @@
   {
    "id": "l10",
    "scene": "s12",
-   "task": "اجعلي العنوان h1 أزرق وفي المنتصف بأسلوب Internal CSS (العنصر <style>).",
+   "task": "اجعلي العنوان h1 أزرق وفي المنتصف بأسلوب Internal CSS (العنصر `<style>`).",
    "start": "<!DOCTYPE html>\n<html>\n<head>\n\n</head>\n<body>\n<h1>Hello World!</h1>\n</body>\n</html>",
    "checks": [
     {
@@ -1091,7 +1141,7 @@
      "attr": "style"
     }
    ],
-   "hint": "h1 { color: blue; text-align: center; } داخل <style> في <head>.",
+   "hint": "`h1 { color: blue; text-align: center; }` داخل `<style>` في `<head>`.",
    "page": 84,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n<style>\nh1 {\n    color: blue;\n    text-align: center;\n}\n</style>\n</head>\n<body>\n<h1>Hello World!</h1>\n</body>\n</html>"
   },
@@ -1120,7 +1170,7 @@
      "equals": "rgb(0, 0, 255)"
     }
    ],
-   "hint": ".center للكلاس و #demo للمعرف.",
+   "hint": "`.center` للكلاس و `#demo` للمعرف.",
    "page": 88,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n.center { color: red; }\n#demo { color: blue; }\n</style>\n</head>\n<body>\n<h1 class=\"center\">H1</h1>\n<p class=\"center\">P</p>\n<p id=\"demo\">Demo</p>\n</body>\n</html>"
   },
@@ -1143,14 +1193,14 @@
      "equals": "700"
     }
    ],
-   "hint": "font-style: italic; و font-weight: bold;",
+   "hint": "`font-style: italic;` و `font-weight: bold;`",
    "page": 91,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n<style>\n.italicThick {\n    font-style: italic;\n    font-weight: bold;\n}\n</style>\n</head>\n<body>\n<p class=\"italicThick\">This paragraph is shown in italic Thick style.</p>\n</body>\n</html>"
   },
   {
    "id": "l13",
    "scene": "s13",
-   "task": "لوّني الفقرة بـ rgb(255, 99, 71) وخلفيتها بلون اسمه DodgerBlue.",
+   "task": "لوّني الفقرة بـ `rgb(255, 99, 71)` وخلفيتها بلون اسمه DodgerBlue.",
    "start": "<!DOCTYPE html>\n<html>\n<body>\n<p>First paragraph</p>\n</body>\n</html>",
    "checks": [
     {
@@ -1195,7 +1245,7 @@
      "equals": "50px"
     }
    ],
-   "hint": "float: right; و text-align: center; و text-indent: 50px;",
+   "hint": "`float: right;` و `text-align: center;` و `text-indent: 50px;`",
    "page": 97,
    "solution": "<!DOCTYPE html>\n<html>\n<body>\n<img src=\"paper.gif\" style=\"float: right;\"/>\n<p style=\"text-align: center; text-indent: 50px;\">The image is floating at the right of the P element.</p>\n</body>\n</html>"
   },
@@ -1233,7 +1283,7 @@
   {
    "id": "l16",
    "scene": "s16",
-   "task": "اطبعي بجافاسكريبت العنوان <h1>Hello World!</h1> في الصفحة.",
+   "task": "اطبعي بجافاسكريبت العنوان `<h1>Hello World!</h1>` في الصفحة.",
    "start": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n\n</body>\n</html>",
    "checks": [
     {
@@ -1246,7 +1296,7 @@
      "equals": "Hello World!"
     }
    ],
-   "hint": "document.write داخل <script type=\"text/javascript\">.",
+   "hint": "document.write داخل `<script type=\"text/javascript\">`.",
    "page": 49,
    "solution": "<!DOCTYPE html>\n<html>\n<head>\n</head>\n<body>\n<script type=\"text/javascript\">\n document.write(\"<h1>Hello World!</h1>\");\n</script>\n</body>\n</html>"
   },
@@ -1271,14 +1321,14 @@
      "value": "Volvo"
     }
    ],
-   "hint": "var x = 5; و var carname = \"Volvo\"; ثم document.write.",
+   "hint": "`var x = 5;` و `var carName = \"Volvo\";` ثم document.write.",
    "page": 60,
    "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar x = 5;\nvar carName = \"Volvo\";\ndocument.write(carName);\n</script>\n</body>\n</html>"
   },
   {
    "id": "l18",
    "scene": "s19",
-   "task": "اكتبي if...else: إذا كان المتغير time أقل من 10 اطبعي Good morning! وإلا Good day! (جربي time = 15).",
+   "task": "اكتبي if...else: إذا كان المتغير time أقل من 10 اطبعي Good morning! وإلا Good day! (جربي `time = 15`).",
    "start": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar time = 15;\n\n</script>\n</body>\n</html>",
    "checks": [
     {
@@ -1342,7 +1392,7 @@
      "value": "for"
     }
    ],
-   "hint": "for (i = 0; i <= 5; i++) و document.write(\"<br>\").",
+   "hint": "`for (i = 0; i <= 5; i++)` و `document.write(\"<br>\")`.",
    "page": 76,
    "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar i = 0;\nfor (i = 0; i <= 5; i++)\n{\ndocument.write (\"The number is \" + i);\ndocument.write (\"<br >\");\n}\n</script>\n</body>\n</html>"
   },
@@ -1365,7 +1415,7 @@
      "value": "while"
     }
    ],
-   "hint": "الزيادة i++ داخل الكتلة.",
+   "hint": "الزيادة `i++` داخل الكتلة.",
    "page": 77,
    "solution": "<!DOCTYPE html>\n<html>\n<body>\n<script type=\"text/javascript\">\nvar i = 0;\nwhile (i <= 5)\n {\n document.write (\"The number is \" + i);\n document.write (\"<br>\");\n i++;\n }\n</script>\n</body>\n</html>"
   }

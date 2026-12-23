@@ -530,6 +530,9 @@ ol.list > li::marker {
   padding: 0 0.3em;
   color: #f3d9a4;
 }
+.ic-nb {
+  white-space: nowrap;
+}
 .sec-title .term,
 .sec-title .ic,
 .toc .term,

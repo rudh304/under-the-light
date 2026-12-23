@@ -11,6 +11,7 @@ export interface Bug extends Base {
   kind: 'bug'
   lines: string[]
   wrongLine: number // من صفر
+  alsoWrong: number[] // أسطر أخرى فيها الخطأ نفسه، يُقبل النقر عليها أيضًا
   fixes: string[]
   answer: number
   why: string
@@ -20,6 +21,7 @@ export interface Parsons extends Base {
   kind: 'parsons'
   lines: string[] // بالترتيب الصحيح
   distractors: string[]
+  swap: number[][] // مجموعات أسطر (من صفر) يجوز تبديل مواضعها فيما بينها
   why: string
 }
 

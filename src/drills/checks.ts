@@ -1,30 +1,33 @@
 // شروط الخشبة الحية: وصفها بلغة بسيطة، وصفحة الفحص التي تُبنى داخل iframe معزول.
 // الإطار sandbox="allow-scripts allow-modals" بلا allow-same-origin، فالنتائج تعود بـ postMessage.
+import { guardHtml, guardRuntime, prepend } from './guard'
 import type { Check } from './types'
 
-const q = (s: string | number | boolean) => `«${s}»`
+// المحددات والقيم كود بين ` (ltr داخل النص العربي، فلا تنقلب > ولا !)
+const k = (s: string | number | boolean) => `\`${s}\``
+const q = (s: string | number | boolean) => `«${k(s)}»`
 
 // وصف الشرط من حقوله فقط، بلا معلومة جديدة
 export function describe(c: Check): string {
   switch (c.type) {
     case 'exists':
-      return `يوجد ${c.selector}`
+      return `يوجد ${k(c.selector)}`
     case 'count':
-      return `عدد ${c.selector} لا يقل عن ${c.min}`
+      return `عدد ${k(c.selector)} لا يقل عن ${c.min}`
     case 'text':
-      return c.selector === 'title' ? `عنوان التبويب ${q(c.equals)}` : `نص ${c.selector} هو ${q(c.equals)}`
+      return c.selector === 'title' ? `عنوان التبويب ${q(c.equals)}` : `نص ${k(c.selector)} هو ${q(c.equals)}`
     case 'textContains':
-      return `نص ${c.selector} فيه ${q(c.value)}`
+      return `نص ${k(c.selector)} فيه ${q(c.value)}`
     case 'attr':
-      return `${c.selector}: ${c.attr}=${q(c.equals)}`
+      return `${k(c.selector)}: ${k(`${c.attr}="${c.equals}"`)}`
     case 'hasAttr':
-      return `${c.selector} فيه الخاصية ${c.attr}`
+      return `${k(c.selector)} فيه الخاصية ${k(c.attr)}`
     case 'noAttr':
-      return `${c.selector} بلا الخاصية ${c.attr}`
+      return `${k(c.selector)} بلا الخاصية ${k(c.attr)}`
     case 'style':
-      return `${c.selector}: ${c.prop} = ${c.equals}`
+      return `${k(c.selector)}: ${k(`${c.prop} = ${c.equals}`)}`
     case 'jsVar':
-      return `المتغير ${c.name} قيمته ${q(c.equals)}`
+      return `المتغير ${k(c.name)} قيمته ${q(c.equals)}`
     case 'bodyTextContains':
       return `الصفحة تعرض ${q(c.value)}`
     case 'bodyTextNotContains':
@@ -32,7 +35,7 @@ export function describe(c: Check): string {
     case 'sourceContains':
       return `الكود فيه ${q(c.value)}`
     case 'clickAlert':
-      return `النقر على ${c.selector} يُظهر تنبيهًا ${q(c.value)}`
+      return `النقر على ${k(c.selector)} يُظهر تنبيهًا ${q(c.value)}`
   }
 }
 
@@ -59,7 +62,7 @@ case'bodyTextNotContains':return!document.body||document.body.innerText.indexOf(
 case'sourceContains':return SRC.indexOf(c.value)>=0;
 case'clickAlert':e=one(c.selector);if(!e)return false;alerts=[];try{e.click()}catch(x){}return alerts.indexOf(c.value)>=0;
 }return false}
-addEventListener('load',function(){var r=CHECKS.map(function(c){try{return!!run(c)}catch(x){return false}});parent.postMessage({nonce:NONCE,results:r},'*')});
+addEventListener('load',function(){var r=CHECKS.map(function(c){try{return!!run(c)}catch(x){return false}});parent.postMessage({nonce:NONCE,results:r,loop:!!window.__utgTripped},'*')});
 })();`
 
 // JSON آمن داخل <script>: لا «</script>» ولا «<!--» تقطع الوسم
@@ -69,15 +72,14 @@ const safe = (x: unknown) =>
     .replace(/\u2028/g, String.raw`\u2028`)
     .replace(/\u2029/g, String.raw`\u2029`)
 
-// صفحة الفحص: سكربت الفحص بعد <!DOCTYPE> مباشرة (لا يكسر وضع المستند)، ثم كود المستخدم كما هو
+// صفحة الفحص: حارس الحلقات وسكربت الفحص بعد <!DOCTYPE> مباشرة (لا يكسر وضع المستند)، ثم كود المستخدم محروسًا.
+// sourceContains يفحص الكود كما كتبته المستخدمة، لا المحروس
 export function checkerDoc(code: string, checks: Check[], nonce: string): string {
   // الاستبدال بدالة: «$» في كود المستخدم لا تُفسَّر نمطًا
   const filled = CHECKER.replace('__NONCE__', () => safe(nonce))
     .replace('__CHECKS__', () => safe(checks))
     .replace('__SRC__', () => safe(code))
-  const script = `<script>${filled}</script>`
-  const m = code.match(/^\s*<!DOCTYPE[^>]*>/i)
-  return m ? m[0] + script + code.slice(m[0].length) : script + code
+  return prepend(guardHtml(code), guardRuntime(nonce) + filled)
 }
 
 export const SANDBOX = 'allow-scripts allow-modals'

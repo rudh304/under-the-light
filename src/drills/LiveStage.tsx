@@ -1,10 +1,14 @@
 // «الخشبة الحية»: محرر وعرض، وشروط تُفحص داخل iframe معزول بعد كل تعديل بتأخير 400ms.
 // إطار الفحص مخفي ويعترض النوافذ المنبثقة؛ وإطار «العرض» يعمل كما يعمل الكود في المتصفح.
+// في الإطارين حارس للحلقات (guard.ts): الحلقة التي لا تتوقف تُوقف، ويرسل الإطار loop فتظهر رسالة.
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Inline } from '../components/Inline'
+import { plainText } from '../content/inline'
 import { T } from '../prompter/Cue'
 import { checkerDoc, describe, SANDBOX } from './checks'
 import { CodeEditor } from './CodeEditor'
+import { LOOP_MSG, viewDoc } from './guard'
 import { markDone } from './store'
 import type { Live } from './types'
 
@@ -33,15 +37,20 @@ export function LiveStage({ d }: { d: Live }) {
   const settled = useDebounced(code, CHECK_DELAY)
   const [nonce, setNonce] = useState('')
   const frame = useRef<HTMLIFrameElement>(null)
+  const view = useRef<HTMLIFrameElement>(null)
+  // الكود الذي توقفت فيه حلقة (بمعرّف تشغيله)، فتختفي الرسالة مع أول تعديل
+  const [loopAt, setLoopAt] = useState('')
 
   useEffect(() => setNonce(`${uid}-${++seq}`), [settled, uid])
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
-      if (e.source !== frame.current?.contentWindow) return
-      const data = e.data as { nonce?: string; results?: boolean[] }
-      if (data?.nonce !== nonce || !Array.isArray(data.results)) return
-      setResults(data.results)
+      const fromChecker = e.source === frame.current?.contentWindow
+      if (!fromChecker && e.source !== view.current?.contentWindow) return
+      const data = e.data as { nonce?: string; results?: boolean[]; loop?: boolean }
+      if (data?.nonce !== nonce) return
+      if (data.loop) setLoopAt(nonce)
+      if (fromChecker && Array.isArray(data.results)) setResults(data.results)
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
@@ -54,13 +63,16 @@ export function LiveStage({ d }: { d: Live }) {
 
   const edit = (v: string) => {
     setCode(v)
+    setLoopAt('')
     setTouched(true)
     setFromSolution(false)
   }
 
   return (
     <div className={`drill-live ${passed && touched ? 'is-passed' : ''}`} data-c="drill-live" data-passed={passed && touched ? 'true' : 'false'}>
-      <p className="drill-task">{d.task}</p>
+      <p className="drill-task">
+        <Inline text={d.task} />
+      </p>
       <ul className="conditions" aria-label="الشروط">
         {d.checks.map((c, i) => (
           <li key={i} className={results[i] ? 'is-ok' : ''} data-c="condition">
@@ -72,6 +84,9 @@ export function LiveStage({ d }: { d: Live }) {
           </li>
         ))}
       </ul>
+      <p className="loop-stop" role="status" data-c="loop-stop">
+        {loopAt && loopAt === nonce ? LOOP_MSG : ''}
+      </p>
       {passed && touched && (
         <p className="curtain-up" role="status">
           رُفعت الستارة
@@ -96,10 +111,10 @@ export function LiveStage({ d }: { d: Live }) {
       </div>
       <div className="live-panes">
         <div className={`live-pane ${tab === 'code' ? 'is-on' : ''}`} role="tabpanel" id={`${uid}-panel-code`} aria-labelledby={`${uid}-tab-code`}>
-          <CodeEditor value={code} onChange={edit} label={`محرر الكود: ${d.task}`} />
+          <CodeEditor value={code} onChange={edit} label={`محرر الكود: ${plainText(d.task)}`} />
         </div>
         <div className={`live-pane ${tab === 'view' ? 'is-on' : ''}`} role="tabpanel" id={`${uid}-panel-view`} aria-labelledby={`${uid}-tab-view`}>
-          <iframe className="live-view" title="العرض" sandbox={SANDBOX} srcDoc={settled} />
+          <iframe ref={view} className="live-view" title="العرض" sandbox={SANDBOX} srcDoc={nonce ? viewDoc(settled, nonce) : ''} />
         </div>
       </div>
       {/* إطار الفحص: يُرسم خارج الشاشة (لا display:none) ليُحسب innerText والأنماط */}
@@ -123,6 +138,7 @@ export function LiveStage({ d }: { d: Live }) {
           className="btn btn-quiet-inline"
           onClick={() => {
             setCode(d.start)
+            setLoopAt('')
             setTouched(false)
             setFromSolution(false)
           }}
