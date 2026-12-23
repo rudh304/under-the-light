@@ -539,6 +539,13 @@ ol.list > li::marker {
   max-width: 100%;
   vertical-align: baseline;
 }
+/* في ملاحظات «للتوضيح» كل كود كتلة واحدة (مثل ثلاثيات الألوان في 3.6): تبدأ في سطر جديد إن لم تتسع،
+   وإن كانت أعرض من السطر التفّت داخلها بترتيب الكود */
+.note-study .ic {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
 .sec-title .term,
 .sec-title .ic,
 .toc .term,
