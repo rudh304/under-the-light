@@ -131,12 +131,15 @@ function Theater({ id }: { id: string }) {
     [parts],
   )
 
+  // التقدم («التالي» والسهم والمسافة والنقر على اللقطة). في آخر الجزء «الجزء التالي» يبدأ الجزء من أوله،
+  // إلا إذا زارته في هذه الزيارة فتعود إلى مكانها فيه. وأزرار الأجزاء وحدها تعرض الجزء المقروء كاملًا (partTarget)
   const next = useCallback(() => {
     if (current >= last) return
-    // في آخر الجزء: «الجزء التالي»
-    if (parts && current === parts[partAt(parts, current)].end) goTo(partTarget(partAt(parts, current) + 1), current)
-    else goTo(current + 1, current)
-  }, [current, last, parts, goTo, partTarget])
+    if (parts && current === parts[partAt(parts, current)].end) {
+      const p = partAt(parts, current) + 1
+      goTo(partReach.current.get(p) ?? parts[p].start, current)
+    } else goTo(current + 1, current)
+  }, [current, last, parts, goTo])
   const prev = useCallback(() => setCurrent((c) => Math.max(c - 1, 0)), [])
   const goPart = (p: number) => setCurrent(partTarget(p))
 

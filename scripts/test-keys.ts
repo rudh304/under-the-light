@@ -174,6 +174,70 @@ async function partsKeys(page: Page, base: string) {
   check((await count(page)) === 'الجزء ٤ من ٤ · اللقطة ١ من ٢٨', '← في آخر الجزء ينتقل إلى الجزء التالي', await count(page))
 }
 
+// أبعد لقطة في آخر جزء، ثم تحديث و«ارفعي الستارة» من البداية: التقدم يبدأ كل جزء من أوله (إلا ما زارته في هذه الزيارة)،
+// وأزرار الأجزاء وحدها تعرض الجزء المقروء كاملًا، والموضع المحفوظ لا ينقص
+const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+async function partsFromStart(page: Page, base: string, sid: string, before: string[], sizes: number[]) {
+  const m = sizes.length
+  const at = (p: number, i: number) => `الجزء ${ar(p)} من ${ar(m)} · اللقطة ${ar(i)} من ${ar(sizes[p - 1])}`
+  const blur = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await setStore(page, { rehearsals: passed(before) })
+  await page.goto(`${base}/scene/${sid}`, { waitUntil: 'networkidle0' })
+  await wait(200)
+  await raise(page)
+  await tabTo(page, `.part-btn:nth-child(${m})`)
+  await press(page, 'Enter')
+  await blur()
+  await press(page, 'ArrowLeft')
+  check((await count(page)) === at(m, 2), `${sid}: أبعد لقطة في الجزء الأخير`, await count(page))
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(200)
+  await press(page, 'Tab')
+  check((await active(page)).c === 'raise', `${sid}: Tab إلى «ارفعي الستارة»`, await active(page))
+  await raise(page)
+  await blur()
+  await press(page, 'ArrowLeft', sizes[0] - 1)
+  check((await count(page)) === at(1, sizes[0]) && (await page.$eval('.shot-controls .btn-main', (e) => e.textContent)) === 'الجزء التالي', `${sid}: آخر الجزء ١`, await count(page))
+  // السهم
+  await press(page, 'ArrowLeft')
+  check((await count(page)) === at(2, 1), `${sid}: السهم من آخر الجزء ١ إلى أول الجزء ٢`, await count(page))
+  // المسافة حتى آخر الجزء ٢، ثم زر «الجزء التالي»
+  await press(page, 'Space', sizes[1] - 1)
+  check((await count(page)) === at(2, sizes[1]), `${sid}: المسافة حتى آخر الجزء ٢`, await count(page))
+  await tabTo(page, '.shot-controls .btn-main')
+  await press(page, 'Enter')
+  check((await count(page)) === at(3, 1), `${sid}: زر «الجزء التالي» إلى أول الجزء ٣`, await count(page))
+  if (m > 3) {
+    // النقر على اللقطة الحالية في آخر الجزء ٣
+    await blur()
+    await press(page, 'ArrowLeft', sizes[2] - 1)
+    await page.$eval(`[data-shot].is-now`, (e) => (e as HTMLElement).click())
+    await wait(100)
+    check((await count(page)) === at(4, 1), `${sid}: النقر على اللقطة من آخر الجزء ٣ إلى أول الجزء ٤`, await count(page))
+  }
+  // جزء زارته في هذه الزيارة: «الجزء التالي» يعود إلى مكانها فيه
+  await blur()
+  await press(page, 'ArrowLeft', 2)
+  const here = m // الجزء الحالي الآن
+  check((await count(page)) === at(here, 3), `${sid}: اللقطة ٣ في الجزء ${here}`, await count(page))
+  await tabTo(page, `.part-btn:nth-child(${here - 1})`)
+  await press(page, 'Enter')
+  check((await count(page)) === at(here - 1, sizes[here - 2]), `${sid}: زر الجزء ${here - 1} يعود إلى مكانها فيه`, await count(page))
+  await blur()
+  await press(page, 'ArrowLeft')
+  check((await count(page)) === at(here, 3), `${sid}: «الجزء التالي» إلى جزء زارته يعود إلى مكانها`, await count(page))
+  // الموضع المحفوظ لم ينقص، وأزرار الأجزاء تعرض الجزء المقروء كاملًا في زيارة جديدة
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(200)
+  const r = await active(page)
+  check(r.c === 'resume' && r.text === `أكملي من الجزء ${ar(m)}، اللقطة ${ar(here === m ? 3 : 2)}`, `${sid}: الموضع المحفوظ لم ينقص`, r)
+  await press(page, 'Tab')
+  await raise(page)
+  await tabTo(page, `.part-btn:nth-child(${m - 1})`)
+  await press(page, 'Enter')
+  check((await count(page)) === at(m - 1, sizes[m - 2]), `${sid}: زر جزء مقروء يعرضه كاملًا`, await count(page))
+}
+
 async function sheetKeys(page: Page, base: string) {
   const store = { rehearsals: passed(['s01', 's02', 's03', 's04', 's05']) }
   await page.goto(`${base}/`, { waitUntil: 'networkidle0' })
@@ -364,6 +428,8 @@ async function main() {
     for (const [name, fn] of [
       ['المشهد', sceneKeys],
       ['الأجزاء', partsKeys],
+      ['المشهد ٤ من البداية بعد التحديث', (p: Page, b: string) => partsFromStart(p, b, 's04', ['s01', 's02', 's03'], [32, 21, 25])],
+      ['المشهد ٥ من البداية بعد التحديث', (p: Page, b: string) => partsFromStart(p, b, 's05', ['s01', 's02', 's03', 's04'], [36, 33, 27, 28])],
       ['الورقة', sheetKeys],
       ['التمارين', drillKeys],
       ['الأسئلة', cueKeys],
