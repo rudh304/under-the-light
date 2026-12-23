@@ -2,7 +2,8 @@
 // الجوال والآيباد (PROMPT-fixes.md 5.3): كل الصفحات وحالاتها على المقاسات التسعة، بمحاكاة اللمس (كلها جوالات وآيبادات).
 // يفشل عند: تمرير أفقي للصفحة، أو عنصر خارج الشاشة أفقيًا وليس داخل حاوية تمرير أو قص، أو هدف لمس أصغر من 44×44px،
 // أو حقل كتابة خطه أقل من 16px، أو شريط ثابت يغطي زرًا بعد التمرير إلى آخر الصفحة، أو خطأ JavaScript.
-// والتدوير وسط مشهد وبروفة وتمرين: لا يضيع شيء، واللقطة الحالية ظاهرة.
+// والتدوير وسط مشهد وبروفة وتمرين: لا يضيع شيء، واللقطة الحالية ظاهرة. وتغيّر الارتفاع وحده (شريط عنوان Safari)
+// بعد التمرير إلى أعلى لا يحرّك الصفحة.
 //
 // الاستثناءات (وسببها):
 // - رابط داخل جملة (a بعرض inline داخل فقرة أو بند أو خلية أو ملاحظة، مثل [رابط]): مستثنى في معيار أهداف اللمس
@@ -439,6 +440,41 @@ async function rotation(browser: Browser, base: string, a: [number, number]) {
   await ctx.close()
 }
 
+// تغيّر الارتفاع وحده (شريط عنوان Safari يختفي ويعود أثناء التمرير) لا يحرّك الصفحة بالطالبة وهي تراجع لقطة سابقة،
+// والتدوير بعده ما زال يُظهر اللقطة الحالية
+async function heightOnly(browser: Browser, base: string) {
+  const tag = 'تغيّر الارتفاع وحده'
+  const ctx = await browser.createBrowserContext()
+  const page = await ctx.newPage()
+  const vp = (w: number, h: number) => page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
+  await vp(390, 664)
+  await go(page, base, '/')
+  await setStore(page, { rehearsals: ALL, 'spectator-hint': true })
+  await go(page, base, '/scene/s01')
+  await raise(page)
+  await next(page, 12)
+  await wait(800)
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
+  await wait(200)
+  for (const h of [744, 664, 744]) {
+    await vp(390, h)
+    await wait(500)
+    const y = await page.evaluate(() => Math.round(scrollY))
+    if (y !== 300) fails.push(`${tag} 390×${h}: الصفحة تحركت (scrollY من 300 إلى ${y})`)
+  }
+  await vp(744, 390)
+  await wait(500)
+  const inView = await page.evaluate(() => {
+    const el = document.querySelector('[data-shot].is-now')
+    if (!el) return false
+    const r = el.getBoundingClientRect()
+    return r.bottom > 0 && r.top < innerHeight
+  })
+  if (!inView) fails.push(`${tag}: اللقطة الحالية ليست في مجال النظر بعد التدوير إلى 744×390`)
+  states += 2
+  await ctx.close()
+}
+
 async function main() {
   const exe = CANDIDATES.find((p) => existsSync(p))
   if (!exe) throw new Error('لا يوجد Chrome أو Edge. ضعي مسار المتصفح في BROWSER.')
@@ -474,6 +510,7 @@ async function main() {
       [820, 1180],
     ] as [number, number][])
       await withBrowser(`تدوير ${a.join('×')}`, (b) => rotation(b, base, a))
+    await withBrowser('تغيّر الارتفاع وحده', (b) => heightOnly(b, base))
   } finally {
     await new Promise<void>((r) => server.httpServer.close(() => r()))
   }

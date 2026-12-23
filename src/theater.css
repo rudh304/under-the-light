@@ -475,7 +475,7 @@ li.shot {
   bottom: 0;
   z-index: 16;
   padding: 0.5rem max(12px, env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  background: rgba(17, 12, 15, 0.96);
+  background: var(--hall);
   border-top: 1px solid var(--line);
 }
 .seats {

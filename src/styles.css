@@ -1069,6 +1069,27 @@ td > .ci {
    على عرض الرقم 0). الجداول والخرائط وكتل الكود خارج هذا الحد فتأخذ العرض المتاح */
 :root {
   --measure: 28.5em;
+  /* خط القراءة، ويكبر قليلًا على الآيباد (لا على الجوال بالعرض، فارتفاعه قصير) */
+  --read: 1.0625rem;
+  /* عمود القراءة: حد السطر بخط القراءة وبادئة البنود */
+  --col: calc(28.5 * var(--read) + 1.4rem);
+}
+@media (min-width: 744px) and (min-height: 600px) {
+  :root {
+    --read: 1.125rem;
+  }
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  :root {
+    --read: 1.1875rem;
+  }
+}
+.sec .para,
+.sec .list,
+.note-trap,
+.unit-intro .para,
+.chapter > p {
+  font-size: var(--read);
 }
 .sec .para,
 .sec .list,
@@ -1076,4 +1097,25 @@ td > .ci {
 .unit-intro .para,
 .chapter > p {
   max-inline-size: var(--measure);
+}
+/* العمود في الوسط بعرض عمود القراءة، فلا يبقى فراغ كبير يسار النص: بطاقة الكتيّب (والفهرس درج أو بجانبها)،
+   وخشبة المشهد. والجداول والأكواد والخرائط تمرَّر داخل حاويتها إن كانت أعرض، وما بعد آخر لقطة (الخرائط والمعامل
+   والتمارين) يبقى بعرض المسرح */
+.booklet-main {
+  inline-size: 100%;
+  max-inline-size: calc(var(--col) + 2.5rem + 2px + 2 * var(--gutter));
+  margin-inline: auto;
+}
+.theater .stage {
+  max-inline-size: var(--col);
+  margin-inline: auto;
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .booklet {
+    grid-template-columns: 300px minmax(0, calc(var(--col) + 2.5rem + 2px));
+    justify-content: center;
+  }
+  .booklet-main {
+    max-inline-size: none;
+  }
 }

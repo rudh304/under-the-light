@@ -230,13 +230,18 @@ function Theater({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, phase, spec])
 
-  // التدوير أو تغيّر المقاس: تعود اللقطة الحالية إلى مجال النظر (لا أثناء الكتابة، فالكيبورد يغيّر المقاس أيضًا)
+  // التدوير أو تقسيم الشاشة: تعود اللقطة الحالية إلى مجال النظر. تغيّر الارتفاع وحده لا يحرّك الصفحة، فشريط
+  // عنوان Safari يختفي ويعود أثناء التمرير، والكيبورد يغيّر الارتفاع أيضًا
+  const lastWidth = useRef(document.documentElement.clientWidth)
   useEffect(() => {
     if (phase !== 'stage' || spec) return
     let t: ReturnType<typeof setTimeout> | undefined
     const onResize = () => {
       clearTimeout(t)
       t = setTimeout(() => {
+        const w = document.documentElement.clientWidth
+        if (w === lastWidth.current) return
+        lastWidth.current = w
         if (document.documentElement.classList.contains('kb-open')) return
         document.querySelector(`[data-shot="${current}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' })
       }, 150)
