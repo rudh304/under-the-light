@@ -533,6 +533,12 @@ ol.list > li::marker {
 .ic-nb {
   white-space: nowrap;
 }
+/* كود فيه كلمات عربية: كتلة واحدة لا تنقسم بين سطرين من الفقرة RTL، وإن ضاق عنها السطر التفّت داخلها بترتيب الكود */
+.ic-ar {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
 .sec-title .term,
 .sec-title .ic,
 .toc .term,

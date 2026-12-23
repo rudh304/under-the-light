@@ -12,6 +12,7 @@ import { RehearsalPage } from './pages/prompter/RehearsalPage'
 import { MistakesPage } from './pages/prompter/MistakesPage'
 import { DrillsPage } from './pages/prompter/DrillsPage'
 import { ScrollTop } from './components/ScrollTop'
+import { Canonical } from './components/PageMeta'
 import { SheetProvider } from './components/SectionSheet'
 import { SiteFooter } from './components/SiteFooter'
 import { SpectatorHint } from './components/Topbar'
@@ -25,6 +26,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <ScrollTop />
+      <Canonical />
       <SpectatorHint />
       <SheetProvider>
       <Routes>

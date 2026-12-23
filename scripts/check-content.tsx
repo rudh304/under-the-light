@@ -14,6 +14,7 @@ import { checkPrompter, PAGE_LEAK, TYPES } from './check-prompter'
 import { checkTheater } from './check-theater'
 import { checkMaps } from './check-maps'
 import { checkBidi } from './check-bidi'
+import { checkShown } from './check-shown'
 import { loadBookletWithIcons, loadDrillsData, loadPrompter } from './build-content'
 
 const errors: string[] = []
@@ -281,6 +282,7 @@ const prompterData = loadPrompter(booklet)
 const { rows: th, partRows } = checkTheater(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
 const mp = checkMaps(booklet, err)
 const bidi = checkBidi(err)
+const shown = checkShown(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
 
 // ---------- التقرير ----------
 const pad = (s: string | number, n: number) => String(s).padStart(n)
@@ -337,7 +339,8 @@ console.log(`
 for (const r of mp) console.log(`${r.id} | ${r.scene} | ${pad(r.cells, 3)} | ${pad(r.hideable, 3)}`)
 
 console.log(`
-اتجاه الكود داخل العربي: فُحص ${bidi} نصًا (الأسئلة والتمارين والمحتوى والخرائط والمعامل)`)
+النص المعروض: فُحصت ${shown} صفحة وإشارة، بلا «سلايد» ولا «(صورة» ولا وسوم خام ولا **`)
+console.log(`اتجاه الكود داخل العربي: فُحص ${bidi} نصًا (الأسئلة والتمارين والمحتوى والخرائط والمعامل)`)
 
 if (warnings.length) {
   console.warn(`\n⚠ تنبيهات للعرض على رغد (${warnings.length}):`)

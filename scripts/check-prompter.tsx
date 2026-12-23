@@ -26,13 +26,14 @@ const decode = (s: string) =>
   s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&amp;/g, '&')
 const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, '\u0001'))
 // النص يظهر كاملًا بلا وسوم العرض، وكل ما بين ` منه يظهر في <code class="ic" dir="ltr"> (لا ينقلب داخل العربي)
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 export function showsAll(id: string, html: string, texts: string[], err: (m: string) => void) {
   const loose = decode(html.replace(/<[^>]+>/g, ''))
+  // نص كل <code class="ic…" dir="ltr"> (والكلمات العربية داخله في <bdi>)
+  const codes = [...html.matchAll(/<code class="ic[^"]*" dir="ltr">([\s\S]*?)<\/code>/g)].map((m) => decode(m[1].replace(/<[^>]+>/g, '')))
   for (const t of texts) {
     if (!loose.includes(plainText(t))) err(`${id}: «${t}» لا يظهر`)
     for (const seg of parseInline(t)) {
-      if (typeof seg !== 'string' && 'c' in seg && !html.includes(`<code class="ic" dir="ltr">${esc(seg.c)}</code>`) && !html.includes(`<code class="ic ic-nb" dir="ltr">${esc(seg.c)}</code>`))
+      if (typeof seg !== 'string' && 'c' in seg && !codes.includes(seg.c))
         err(`${id}: الكود «${seg.c}» لا يظهر في <code dir="ltr">`)
     }
   }

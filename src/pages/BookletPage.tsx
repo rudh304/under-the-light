@@ -5,6 +5,7 @@ import { BookletView } from '../components/BookletView'
 import { Inline } from '../components/Inline'
 import { arNum } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
+import { usePageTitle } from '../components/PageMeta'
 
 // القسم الذي تقرأ فيه الآن: آخر قسم تجاوز رأسه أعلى الشاشة
 function useActiveSection() {
@@ -137,6 +138,7 @@ function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void;
 }
 
 export function BookletPage() {
+  usePageTitle('كتيّب العرض')
   const active = useActiveSection()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])

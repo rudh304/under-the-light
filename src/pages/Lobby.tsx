@@ -5,6 +5,7 @@ import { arNum } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
 import { rehearsals, sceneStates, setSpectator, spectator, type SceneState } from '../theater/store'
 import { SCENE_ORDER } from '../theater/order'
+import { usePageTitle } from '../components/PageMeta'
 
 const BULBS = 18 // لكل من الصفين العلوي والسفلي
 
@@ -30,6 +31,7 @@ export function LockIcon() {
 }
 
 export function Lobby() {
+  usePageTitle()
   const spec = spectator.use()
   const states = sceneStates(SCENE_ORDER, rehearsals.use(), spec)
   return (

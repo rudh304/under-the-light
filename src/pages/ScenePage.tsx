@@ -2,6 +2,7 @@
 // المشهدان 4 و5 مقسّمان إلى أجزاء (parts.ts)، وأبعد لقطة وصلتها تُحفظ (position.ts) فتكمل منها.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { usePageTitle } from '../components/PageMeta'
 import { arNum, hasIntro } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
 import { drills, drillsOf } from '../drills/data'
@@ -31,6 +32,8 @@ export function SceneRoute() {
 
 function ScenePage({ id }: { id: string }) {
   const entry = sceneEntry(id)
+  // عنوان التبويب للمشهد (والمقفل)، مثل «المشهد ٥: تطوير التطبيقات وأنواعها · تحت الضوء»
+  usePageTitle(entry ? `المشهد ${arNum(entry.scene.n)}: ${entry.scene.title}` : undefined)
   const results = rehearsals.use()
   const spec = spectator.use()
   if (!entry) return <Navigate to="/" replace />

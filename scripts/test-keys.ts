@@ -9,6 +9,10 @@ import { preview } from 'vite'
 import puppeteer, { type Page } from 'puppeteer-core'
 import { root } from './build-content'
 import type { Prompter } from '../src/prompter/types'
+import type { Booklet } from '../src/content/types'
+import { hasIntro } from '../src/components/SceneView'
+import { partsOf } from '../src/theater/parts'
+import { buildShots } from '../src/theater/shots'
 
 const CANDIDATES = [
   process.env.BROWSER,
@@ -21,6 +25,15 @@ const CANDIDATES = [
 ].filter((p): p is string => !!p)
 
 const P = 'under-the-light:'
+const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+// أعداد لقطات الأجزاء من البيانات (تتغير مع المحتوى)
+const booklet = JSON.parse(readFileSync(join(root, 'src', 'data', 'booklet.json'), 'utf8')) as Booklet
+const partSizes = (id: string) => {
+  for (const u of booklet.units)
+    for (const [i, s] of u.scenes.entries()) if (s.id === id) return partsOf(s, buildShots(s, i === 0 && hasIntro(u)))!.map((p) => p.end - p.start + 1)
+  throw new Error(id)
+}
+const S5 = partSizes('s05')
 const prompter = JSON.parse(readFileSync(join(root, 'src', 'data', 'prompter.json'), 'utf8')) as Prompter
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const fails: string[] = []
@@ -130,13 +143,13 @@ async function partsKeys(page: Page, base: string) {
   await page.goto(`${base}/scene/s05`, { waitUntil: 'networkidle0' })
   await wait(200)
   await raise(page)
-  check((await count(page)) === 'الجزء ١ من ٤ · اللقطة ١ من ٣٦', 'المشهد ٥: العدّاد للجزء', await count(page))
+  check((await count(page)) === `الجزء ١ من ٤ · اللقطة ١ من ${ar(S5[0])}`, 'المشهد ٥: العدّاد للجزء', await count(page))
   const secs = () => page.$$eval('.stage .sec-num', (els) => els.map((e) => e.textContent))
   const seats = () => page.$$eval('.seats .seat', (els) => els.length)
-  check((await seats()) === 36, 'المقاعد للجزء وحده', await seats())
+  check((await seats()) === S5[0], 'المقاعد للجزء وحده', await seats())
   check(await tabTo(page, '.part-btn:nth-child(3)'), 'Tab يصل إلى زر الجزء ٣')
   await press(page, 'Enter')
-  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ١ من ٢٧', 'زر الجزء ٣', await count(page))
+  check((await count(page)) === `الجزء ٣ من ٤ · اللقطة ١ من ${ar(S5[2])}`, 'زر الجزء ٣', await count(page))
   check((await secs()).join() === '4.5', 'الجزء ٣ يعرض أقسامه وحدها', await secs())
   await page.reload({ waitUntil: 'networkidle0' })
   await wait(200)
@@ -146,37 +159,36 @@ async function partsKeys(page: Page, base: string) {
   await press(page, 'Enter')
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await press(page, 'ArrowLeft', 3)
-  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٤ من ٢٧', 'التالي داخل الجزء ٣', await count(page))
+  check((await count(page)) === `الجزء ٣ من ٤ · اللقطة ٤ من ${ar(S5[2])}`, 'التالي داخل الجزء ٣', await count(page))
   await tabTo(page, '.part-btn:nth-child(1)')
   await press(page, 'Enter')
-  check((await count(page)) === 'الجزء ١ من ٤ · اللقطة ١ من ٣٦', 'الجزء ١ زارته في هذه الزيارة عند لقطته الأولى: يعود إليها', await count(page))
+  check((await count(page)) === `الجزء ١ من ٤ · اللقطة ١ من ${ar(S5[0])}`, 'الجزء ١ زارته في هذه الزيارة عند لقطته الأولى: يعود إليها', await count(page))
   await tabTo(page, '.part-btn:nth-child(3)')
   await press(page, 'Enter')
-  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٤ من ٢٧', 'العودة إلى الجزء ٣ تجد مكانها لا أوله', await count(page))
+  check((await count(page)) === `الجزء ٣ من ٤ · اللقطة ٤ من ${ar(S5[2])}`, 'العودة إلى الجزء ٣ تجد مكانها لا أوله', await count(page))
   await page.reload({ waitUntil: 'networkidle0' })
   await wait(200)
   const r = await active(page)
   check(r.c === 'resume' && r.text === 'أكملي من الجزء ٣، اللقطة ٤', '«أكملي من الجزء ٣، اللقطة ٤» (الرجوع إلى الجزء ١ لم يغيّره)', r)
   await raise(page)
-  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٤ من ٢٧', '«أكملي» في المشهد ٥', await count(page))
+  check((await count(page)) === `الجزء ٣ من ٤ · اللقطة ٤ من ${ar(S5[2])}`, '«أكملي» في المشهد ٥', await count(page))
   // زيارة جديدة: الجزء ١ قبل أبعد لقطة ولم تزره بعد، فيظهر كاملًا
   await tabTo(page, '.part-btn:nth-child(1)')
   await press(page, 'Enter')
-  check((await count(page)) === 'الجزء ١ من ٤ · اللقطة ٣٦ من ٣٦', 'زيارة جديدة: جزء سابق يظهر كاملًا', await count(page))
+  check((await count(page)) === `الجزء ١ من ٤ · اللقطة ${ar(S5[0])} من ${ar(S5[0])}`, 'زيارة جديدة: جزء سابق يظهر كاملًا', await count(page))
   check((await page.$eval('.shot-controls .btn-main', (e) => e.textContent)) === 'الجزء التالي', 'آخر الجزء: «الجزء التالي»')
   await tabTo(page, '.part-btn:nth-child(4)')
   await press(page, 'Enter')
-  check((await count(page)) === 'الجزء ٤ من ٤ · اللقطة ١ من ٢٨', 'جزء لاحق يبدأ من أوله', await count(page))
+  check((await count(page)) === `الجزء ٤ من ٤ · اللقطة ١ من ${ar(S5[3])}`, 'جزء لاحق يبدأ من أوله', await count(page))
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await press(page, 'ArrowRight')
-  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٢٧ من ٢٧', '«السابق» من أول الجزء إلى آخر الذي قبله', await count(page))
+  check((await count(page)) === `الجزء ٣ من ٤ · اللقطة ${ar(S5[2])} من ${ar(S5[2])}`, '«السابق» من أول الجزء إلى آخر الذي قبله', await count(page))
   await press(page, 'ArrowLeft')
-  check((await count(page)) === 'الجزء ٤ من ٤ · اللقطة ١ من ٢٨', '← في آخر الجزء ينتقل إلى الجزء التالي', await count(page))
+  check((await count(page)) === `الجزء ٤ من ٤ · اللقطة ١ من ${ar(S5[3])}`, '← في آخر الجزء ينتقل إلى الجزء التالي', await count(page))
 }
 
 // أبعد لقطة في آخر جزء، ثم تحديث و«ارفعي الستارة» من البداية: التقدم يبدأ كل جزء من أوله (إلا ما زارته في هذه الزيارة)،
 // وأزرار الأجزاء وحدها تعرض الجزء المقروء كاملًا، والموضع المحفوظ لا ينقص
-const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 async function partsFromStart(page: Page, base: string, sid: string, before: string[], sizes: number[]) {
   const m = sizes.length
   const at = (p: number, i: number) => `الجزء ${ar(p)} من ${ar(m)} · اللقطة ${ar(i)} من ${ar(sizes[p - 1])}`
@@ -428,8 +440,8 @@ async function main() {
     for (const [name, fn] of [
       ['المشهد', sceneKeys],
       ['الأجزاء', partsKeys],
-      ['المشهد ٤ من البداية بعد التحديث', (p: Page, b: string) => partsFromStart(p, b, 's04', ['s01', 's02', 's03'], [32, 21, 25])],
-      ['المشهد ٥ من البداية بعد التحديث', (p: Page, b: string) => partsFromStart(p, b, 's05', ['s01', 's02', 's03', 's04'], [36, 33, 27, 28])],
+      ['المشهد ٤ من البداية بعد التحديث', (p: Page, b: string) => partsFromStart(p, b, 's04', ['s01', 's02', 's03'], partSizes('s04'))],
+      ['المشهد ٥ من البداية بعد التحديث', (p: Page, b: string) => partsFromStart(p, b, 's05', ['s01', 's02', 's03', 's04'], S5)],
       ['الورقة', sheetKeys],
       ['التمارين', drillKeys],
       ['الأسئلة', cueKeys],

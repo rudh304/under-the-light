@@ -8,6 +8,7 @@ import { questionById, whoseLineById } from '../prompter/data'
 import { mistakes } from '../prompter/store'
 import { SCENES } from '../theater/order'
 import { rehearsals, spectator } from '../theater/store'
+import { usePageTitle } from '../components/PageMeta'
 
 // مشهد كل عنصر في «أخطائي» (سؤال، أو سطر «لمن»، أو «خطأ في البروفة»)
 export function scenesWithMistakes(ids: string[]): Set<string> {
@@ -20,6 +21,7 @@ export function scenesWithMistakes(ids: string[]): Set<string> {
 }
 
 export function OpeningNight() {
+  usePageTitle('ليلة الافتتاح')
   const results = rehearsals.use()
   const spec = spectator.use()
   const behind = scenesWithMistakes(Object.keys(mistakes.use()))

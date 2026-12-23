@@ -96,7 +96,7 @@ function Note({ b }: { b: NoteBlock }) {
   if (b.kind === 'study')
     return (
       <aside className="note note-study" data-c="note-study">
-        <span className="note-label">ملاحظة على السلايد</span>
+        <span className="note-label">للتوضيح</span>
         <span>
           <Inline text={b.text} />
         </span>

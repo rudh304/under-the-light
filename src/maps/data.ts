@@ -1,5 +1,5 @@
 // الخرائط الاثنتا عشرة (DESIGN.md). كل نص فيها مقطع حرفي من ملفات مشاهد sources، إلا ما عُلّم ui
-// (عناوين الصفوف والأعمدة المسماة في DESIGN.md، وملاحظة «لم تذكره السلايدات» بقرار رغد).
+// (عناوين الصفوف والأعمدة المسماة في DESIGN.md، وملاحظة «غير مذكور» بقرار رغد).
 import { bottom, cell, midX, midY, row, table, type Cell, type Edge, type Frame, type Layout, type TextIn } from './layout'
 
 export interface MapDef {
@@ -146,7 +146,7 @@ const appTypes = (hidden?: Set<number>) =>
         ['Flutter, React Native, Xamarin'],
         ['Angular أو React'],
       ],
-      [['الأصلية تعمل'], ['الهجينة لا تعمل'], { note: ui('لم تذكره السلايدات') }, ['PWA تعمل']],
+      [['الأصلية تعمل'], ['الهجينة لا تعمل'], { note: ui('غير مذكور') }, ['PWA تعمل']],
       [
         ['يعمل على منصة واحدة فقط', 'الألعاب ثلاثية الأبعاد'],
         ['العديد من المنصات', 'MVP', 'البسيطة'],

@@ -39,15 +39,14 @@ export function checkBidi(err: (m: string) => void) {
   const d = loadDrills() as Record<string, { id: string }[]>
   for (const k of ['bugs', 'parsons', 'live']) for (const x of d[k] ?? []) walk(x.id, x)
 
-  // المحتوى: خارج كتل الكود. أسطر [مذاكرة] مستثناة مؤقتًا: سطرا 4.3.3 و4.4.3 يصفان الرموز المقلوبة عمدًا،
-  // ويُحذف الأول ويُستبدل نص الثاني في المرحلة 3 من PROMPT-fixes.md، وعندها يُزال الاستثناء
+  // المحتوى: كل سطر خارج كتل الكود، ومنها أسطر [مذاكرة]
   for (const name of UNIT_FILES.flat()) {
     let fence = false
     readContent(name)
       .split('\n')
       .forEach((l, i) => {
         if (/^\s*```/.test(l)) fence = !fence
-        else if (!fence && !/^\[مذاكرة\]/.test(l)) test(`${name}.md:${i + 1}`, l.replace(/^\s*\|.*\|\s*$/, (row) => row.replace(/\\\|/g, '').replace(/\|/g, ' ')), CONTENT_SYM)
+        else if (!fence) test(`${name}.md:${i + 1}`, l.replace(/^\s*\|.*\|\s*$/, (row) => row.replace(/\\\|/g, '').replace(/\|/g, ' ')), CONTENT_SYM)
       })
   }
 
