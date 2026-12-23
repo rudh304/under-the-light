@@ -115,8 +115,10 @@
   text-align: left;
   cursor: pointer;
 }
-.ln-btn:hover:not([aria-disabled='true']) {
-  background: rgba(255, 243, 220, 0.05);
+@media (hover: hover) {
+  .ln-btn:hover:not([aria-disabled='true']) {
+    background: rgba(255, 243, 220, 0.05);
+  }
 }
 .ln-btn[aria-disabled='true'] {
   cursor: default;
@@ -226,7 +228,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: 44px;
   min-height: 44px;
   color: var(--dim);
   cursor: grab;
@@ -457,4 +459,12 @@
   border-inline-start: 2px solid var(--brass);
   color: var(--text);
   font-size: 0.95rem;
+}
+
+/* على اللمس: المحرر 16px فلا يكبّر Safari الصفحة، وأرقام الأسطر بالحجم نفسه فتبقى بمحاذاة أسطرها */
+@media (pointer: coarse) {
+  .editor-area,
+  .editor-gutter {
+    font-size: 16px;
+  }
 }

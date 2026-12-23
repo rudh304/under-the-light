@@ -16,8 +16,10 @@
   line-height: 1.5;
   cursor: pointer;
 }
-.btn:hover:not(:disabled) {
-  border-color: var(--brass);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    border-color: var(--brass);
+  }
 }
 a.btn {
   text-decoration: none;
@@ -32,8 +34,10 @@ a.btn {
   color: var(--text);
   font-weight: 600;
 }
-.btn-main:hover:not(:disabled) {
-  background: #8c2137;
+@media (hover: hover) {
+  .btn-main:hover:not(:disabled) {
+    background: #8c2137;
+  }
 }
 .btn-ok {
   border-color: var(--ok);
@@ -63,8 +67,10 @@ a.btn {
   opacity: 0.3;
   cursor: default;
 }
-.icon-btn:hover:not(:disabled) {
-  border-color: var(--brass);
+@media (hover: hover) {
+  .icon-btn:hover:not(:disabled) {
+    border-color: var(--brass);
+  }
 }
 
 .back-link {
@@ -139,8 +145,10 @@ bdi {
   color: var(--text);
   text-decoration: none;
 }
-.tool:hover {
-  border-color: var(--brass);
+@media (hover: hover) {
+  .tool:hover {
+    border-color: var(--brass);
+  }
 }
 .tool-name {
   font-family: var(--f-head);
@@ -206,6 +214,7 @@ bdi {
 }
 .toggle {
   min-height: 44px;
+  min-width: 44px;
   padding: 0.35rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -309,8 +318,10 @@ bdi {
   text-align: center;
   font-weight: 600;
 }
-.option:hover:not(:disabled) {
-  border-color: var(--brass);
+@media (hover: hover) {
+  .option:hover:not(:disabled) {
+    border-color: var(--brass);
+  }
 }
 .option:disabled {
   cursor: default;
@@ -537,8 +548,10 @@ bdi {
   text-align: start;
   cursor: pointer;
 }
-.group-btn:hover {
-  border-color: var(--brass);
+@media (hover: hover) {
+  .group-btn:hover {
+    border-color: var(--brass);
+  }
 }
 .vs {
   color: var(--dim);
@@ -599,10 +612,15 @@ bdi {
   background: var(--line);
   box-shadow: 0 0 0 4px rgba(58, 45, 51, 0.4);
 }
-.light:hover:not(:disabled) .light-beam,
 .light:focus-visible .light-beam {
   background: var(--spot);
   box-shadow: 0 0 18px 6px rgba(255, 243, 220, 0.35);
+}
+@media (hover: hover) {
+  .light:hover:not(:disabled) .light-beam {
+    background: var(--spot);
+    box-shadow: 0 0 18px 6px rgba(255, 243, 220, 0.35);
+  }
 }
 .light.is-ok .light-beam {
   background: var(--ok);

@@ -92,9 +92,13 @@
 .map-cell[role='button'] {
   cursor: pointer;
 }
-.map-cell[role='button']:hover rect:first-child,
 .map-cell[role='button']:focus-visible rect:first-child {
   stroke: var(--brass);
+}
+@media (hover: hover) {
+  .map-cell[role='button']:hover rect:first-child {
+    stroke: var(--brass);
+  }
 }
 .map-cell[role='button']:focus-visible {
   outline: none;

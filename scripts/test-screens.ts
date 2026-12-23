@@ -143,6 +143,15 @@ const LAYOUT = `((o) => {
   if (o.live && vw >= 768) {
     if (shown('.live-tabs')) out.push('الخشبة الحية بتبويبين على ' + vw + 'px')
   }
+  if (o.live) {
+    // أرقام أسطر المحرر بمحاذاة أسطرها (الخط والارتفاع نفسهما)
+    for (const ed of document.querySelectorAll('.editor')) {
+      const ta = ed.querySelector('textarea'), g = ed.querySelector('.editor-gutter')
+      if (!ta || !g || !ta.getBoundingClientRect().height) continue
+      const a = getComputedStyle(ta), b = getComputedStyle(g)
+      if (a.fontSize !== b.fontSize || a.lineHeight !== b.lineHeight || a.paddingTop !== b.paddingTop) { out.push('أرقام أسطر المحرر لا تحاذي أسطرها: ' + a.fontSize + '/' + a.lineHeight + ' و' + b.fontSize + '/' + b.lineHeight); break }
+    }
+  }
   if (o.codes) {
     // كود داخل جملة لا ينقسم بين سطرين (الجداول تمرَّر داخل حاويتها فلا تُعدّ)
     const split = [...document.querySelectorAll('code.ic')].filter((c) => !c.closest('.table-wrap, svg') && c.getClientRects().length > 1)
@@ -408,10 +417,11 @@ async function rotation(browser: Browser, base: string, a: [number, number]) {
   await wait(200)
   await answer(page)
   await wait(250)
-  const cue = await page.$eval('[data-c="cue"], .drill', (e) => e.getAttribute('data-id') ?? e.id)
+  const CUE = '[data-c="cue"], [data-c="whose"], [data-c="drill-bug"], [data-c="drill-parsons"]'
+  const cue = await page.$eval(CUE, (e) => e.getAttribute('data-id'))
   await vp(b)
   await wait(400)
-  const cue2 = await page.$eval('[data-c="cue"], .drill', (e) => e.getAttribute('data-id') ?? e.id).catch(() => '')
+  const cue2 = await page.$eval(CUE, (e) => e.getAttribute('data-id')).catch(() => '')
   if (cue !== cue2 || !(await page.$('[data-c="feedback"]'))) fails.push(`تدوير ${tag}: البروفة لم تبقَ كما هي`)
   // تمرين: نص المحرر باقٍ
   await vp(a)

@@ -230,6 +230,24 @@ function Theater({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, phase, spec])
 
+  // التدوير أو تغيّر المقاس: تعود اللقطة الحالية إلى مجال النظر (لا أثناء الكتابة، فالكيبورد يغيّر المقاس أيضًا)
+  useEffect(() => {
+    if (phase !== 'stage' || spec) return
+    let t: ReturnType<typeof setTimeout> | undefined
+    const onResize = () => {
+      clearTimeout(t)
+      t = setTimeout(() => {
+        if (document.documentElement.classList.contains('kb-open')) return
+        document.querySelector(`[data-shot="${current}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }, 150)
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      clearTimeout(t)
+    }
+  }, [phase, spec, current])
+
   const atEnd = spec || current === last
   const hasDrills = drillsOf(id).length > 0
   const atPartEnd = !!part && current === part.end && current < last
@@ -312,9 +330,15 @@ function Theater({ id }: { id: string }) {
           </div>
           <div className="shot-controls">
             <span className="shot-count" aria-live="polite" data-c="shot-count">
-              {part && parts
-                ? `الجزء ${arNum(partIdx + 1)} من ${arNum(parts.length)} · اللقطة ${arNum(current - part.start + 1)} من ${arNum(part.end - part.start + 1)}`
-                : `اللقطة ${arNum(current + 1)} من ${arNum(shots.length)}`}
+              {part && parts ? (
+                <>
+                  {/* تحت 400px يُخفى الجزء عن العين فقط (زره مضاء فوقه)، ويبقى لقارئات الشاشة */}
+                  <span className="count-part">{`الجزء ${arNum(partIdx + 1)} من ${arNum(parts.length)} · `}</span>
+                  {`اللقطة ${arNum(current - part.start + 1)} من ${arNum(part.end - part.start + 1)}`}
+                </>
+              ) : (
+                `اللقطة ${arNum(current + 1)} من ${arNum(shots.length)}`
+              )}
             </span>
             <button type="button" className="btn" onClick={prev} disabled={current === 0}>
               السابق

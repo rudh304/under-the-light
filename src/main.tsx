@@ -13,6 +13,7 @@ import { MistakesPage } from './pages/prompter/MistakesPage'
 import { DrillsPage } from './pages/prompter/DrillsPage'
 import { ScrollTop } from './components/ScrollTop'
 import { Canonical } from './components/PageMeta'
+import { installKeyboard } from './components/keyboard'
 import { SheetProvider } from './components/SectionSheet'
 import { SiteFooter } from './components/SiteFooter'
 import { SpectatorHint } from './components/Topbar'
@@ -21,6 +22,8 @@ import './prompter.css'
 import './drills.css'
 import './theater.css'
 import './maps.css'
+
+installKeyboard()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

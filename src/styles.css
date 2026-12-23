@@ -21,7 +21,7 @@
 
   --top: 56px; /* صف الشريط العلوي */
   --bar: 101px; /* ارتفاع الشريط كاملًا: صفان على الجوال */
-  --gutter: 16px;
+  --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   color-scheme: dark;
 }
 @media (min-width: 720px) {
@@ -84,7 +84,7 @@ strong {
   align-items: center;
   gap: 0.75rem;
   min-height: var(--top);
-  padding: 0 var(--gutter);
+  padding: env(safe-area-inset-top) var(--gutter) 0;
   background: rgba(17, 12, 15, 0.94);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(6px);
@@ -174,9 +174,11 @@ strong {
   font-size: 0.95rem;
   cursor: pointer;
 }
-.toc-toggle:hover,
-.drawer-close:hover {
-  border-color: var(--brass);
+@media (hover: hover) {
+  .toc-toggle:hover,
+  .drawer-close:hover {
+    border-color: var(--brass);
+  }
 }
 
 /* ---------- تخطيط الكتيّب ---------- */
@@ -207,6 +209,7 @@ strong {
     position: sticky;
     top: var(--bar);
     height: calc(100vh - var(--bar));
+    height: calc(100dvh - var(--bar));
     overflow-y: auto;
     padding: 1.5rem 0 2rem;
     border-inline-end: 1px solid var(--line);
@@ -254,8 +257,10 @@ strong {
   border-radius: 6px;
   line-height: 1.6;
 }
-.toc a:hover {
-  background: var(--stage);
+@media (hover: hover) {
+  .toc a:hover {
+    background: var(--stage);
+  }
 }
 .toc-unit {
   margin-bottom: 1rem;
@@ -776,9 +781,13 @@ body:has(.shot-bar) .site-foot {
   border-radius: 50%;
   color: var(--dim);
 }
-.sf-links a:hover,
 .sf-links a:focus-visible {
   color: var(--spot);
+}
+@media (hover: hover) {
+  .sf-links a:hover {
+    color: var(--spot);
+  }
 }
 
 /* أيقونات المحتوى (content/icons.json): duotone بالنحاس، بجانب العنوان وفي بداية البند */
@@ -888,7 +897,7 @@ td > .ci {
     display: none;
   }
   .sheet-head {
-    padding-top: 1rem;
+    padding-top: calc(1rem + env(safe-area-inset-top));
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -928,9 +937,13 @@ td > .ci {
   text-underline-offset: 0.3em;
   cursor: pointer;
 }
-.report-btn:hover,
 .report-btn:focus-visible {
   color: var(--brass);
+}
+@media (hover: hover) {
+  .report-btn:hover {
+    color: var(--brass);
+  }
 }
 .sec > .report-btn,
 .map > .report-btn,
@@ -1021,4 +1034,32 @@ td > .ci {
   .report-sheet[open] {
     animation: sheet-up 0.25s ease-out;
   }
+}
+
+/* ---------- اللمس (المرحلة 5) ---------- */
+/* حقول الكتابة 16px، فلا يكبّر Safari الصفحة عند لمسها (والتكبير نفسه غير ممنوع في viewport).
+   والمحرر وأرقام أسطره في drills.css (يُحمَّل بعد هذا الملف) */
+@media (pointer: coarse) {
+  .lab select,
+  .lab input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']) {
+    font-size: 16px;
+  }
+}
+/* الكيبورد مفتوح (حقل كتابة نصي في التركيز على اللمس، src/components/keyboard.ts): لا شريط ثابت يغطي ما يُكتب */
+.kb-open .shot-bar {
+  display: none;
+}
+.kb-open .topbar {
+  position: static;
+}
+
+/* كود طويل داخل جملة: كتلة واحدة لا تنقسم بين سطرين، تبدأ في سطر جديد إن لم تتسع، وتلتف داخلها بترتيب الكود
+   إن كانت أعرض من العمود. والكود لا يتغير. داخل الجداول يبقى سطرًا واحدًا يمرَّر مع الجدول */
+.ic:not(.ic-nb) {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.table-wrap .ic {
+  display: inline;
 }
