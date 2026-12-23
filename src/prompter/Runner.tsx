@@ -1,8 +1,8 @@
 // يمرّ على قائمة إشارات واحدة واحدة («الإشارة n من N»)، ويسجّل كل إجابة في «أخطائي»، ثم يعرض الحصيلة.
 // في بروفة المشهد: خمس أيدٍ تصفّق بدل النقاط، وحصيلة يرسمها المشهد (summary).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { arNum } from '../components/SceneView'
+import { BackLink } from '../components/SectionSheet'
 import { BugDrill } from '../drills/BugDrill'
 import { ParsonsDrill } from '../drills/ParsonsDrill'
 import type { Bug, Parsons } from '../drills/types'
@@ -134,9 +134,7 @@ export function MissedList({ missed, label = 'راجعي اللقطات التي
         {missed.map((it) => (
           <li key={itemId(it)}>
             <T text={itemText(it)} />
-            <Link className="back-link" to={itemHref(it)}>
-              ارجعي للقطة
-            </Link>
+            <BackLink href={itemHref(it)} />
           </li>
         ))}
       </ul>

@@ -2,8 +2,8 @@
 // إطار الفحص مخفي ويعترض النوافذ المنبثقة؛ وإطار «العرض» يعمل كما يعمل الكود في المتصفح.
 // في الإطارين حارس للحلقات (guard.ts): الحلقة التي لا تتوقف تُوقف، ويرسل الإطار loop فتظهر رسالة.
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Inline } from '../components/Inline'
+import { BackLink } from '../components/SectionSheet'
 import { plainText } from '../content/inline'
 import { T } from '../prompter/Cue'
 import { checkerDoc, describe, SANDBOX } from './checks'
@@ -145,9 +145,7 @@ export function LiveStage({ d }: { d: Live }) {
         >
           ابدئي من جديد
         </button>
-        <Link className="back-link" to={d.href}>
-          ارجعي للقطة
-        </Link>
+        <BackLink href={d.href} />
       </div>
       {hint && (
         <p className="live-hint">

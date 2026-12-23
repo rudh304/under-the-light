@@ -13,8 +13,7 @@ export interface Pools {
   parsons: Parsons[]
 }
 
-// «ارجعي للقطة» في البروفة يفتح القسم داخل المشهد لا في الكتيّب
-const inScene = (href: string, scene: string) => href.replace(/^\/booklet#/, `/scene/${scene}#`)
+// «ارجعي للقطة» يفتح القسم في ورقة فوق البروفة (SectionSheet)، فالرابط يبقى كما في البيانات
 
 export const NON_MCQ = (q: Question) => q.type === 'tf' || q.type === 'order' || q.type === 'match'
 
@@ -22,23 +21,23 @@ export function buildRehearsal(scene: string, prev: string | undefined, pools: P
   const mine = pools.questions.filter((q) => q.scene === scene)
   const non = shuffle(mine.filter(NON_MCQ), rand)
   if (non.length < 2) throw new Error(`${scene}: أقل من سؤالين من غير mcq`)
-  const picked: Item[] = non.slice(0, 2).map((q) => ({ kind: 'q', q: { ...q, href: inScene(q.href, scene) } }))
+  const picked: Item[] = non.slice(0, 2).map((q) => ({ kind: 'q', q }))
 
   if (prev) {
     const fromPrev = shuffle(
       pools.questions.filter((q) => q.scene === prev),
       rand,
     )[0]
-    if (fromPrev) picked.push({ kind: 'q', q: { ...fromPrev, href: inScene(fromPrev.href, prev) } })
+    if (fromPrev) picked.push({ kind: 'q', q: fromPrev })
   }
 
   // البقية من المشهد: أسئلته الباقية، و«خطأ في البروفة» و«ترتيب المشهد» إضافاتٍ
   const used = new Set(picked.map((it) => (it.kind === 'q' ? it.q.id : '')))
   const rest: Item[] = shuffle(
     [
-      ...mine.filter((q) => !used.has(q.id)).map((q): Item => ({ kind: 'q', q: { ...q, href: inScene(q.href, scene) } })),
-      ...pools.bugs.filter((b) => b.scene === scene).map((b): Item => ({ kind: 'b', bug: { ...b, href: inScene(b.href, scene) } })),
-      ...pools.parsons.filter((p) => p.scene === scene).map((p): Item => ({ kind: 'p', parsons: { ...p, href: inScene(p.href, scene) } })),
+      ...mine.filter((q) => !used.has(q.id)).map((q): Item => ({ kind: 'q', q })),
+      ...pools.bugs.filter((b) => b.scene === scene).map((b): Item => ({ kind: 'b', bug: b })),
+      ...pools.parsons.filter((p) => p.scene === scene).map((p): Item => ({ kind: 'p', parsons: p })),
     ],
     rand,
   )

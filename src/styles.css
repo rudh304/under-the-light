@@ -784,3 +784,116 @@ td > .ci {
 .table-wrap td:has(> .ci) {
   white-space: nowrap;
 }
+
+/* ---------- ورقة «ارجعي للقطة» ---------- */
+/* على الجوال من أسفل الشاشة بارتفاع 85dvh، ومن 768px لوحة جانبية بعرض 480px من جهة نهاية السطر.
+   التمرير داخل المحتوى وحده، وoverscroll-behavior يمنعه من الوصول إلى الصفحة خلفها */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: 85vh;
+  height: 85dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--stage);
+  color: var(--text);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+}
+.sheet::backdrop {
+  background: rgba(5, 3, 4, 0.75);
+}
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.sheet-head {
+  flex: none;
+  padding: 0.4rem var(--gutter) 0;
+  padding-inline: calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--gutter) + env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+}
+.sheet-grip {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 0.5rem;
+  border-radius: 2px;
+  background: var(--line);
+}
+.sheet-title {
+  margin: 0 0 0.6rem;
+}
+.sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem var(--gutter);
+  padding-inline: calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--gutter) + env(safe-area-inset-left));
+}
+.sheet-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom));
+  padding-inline: calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--gutter) + env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+}
+.sheet-booklet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brass);
+}
+.sheet-close {
+  min-height: 44px;
+}
+@media (min-width: 768px) {
+  .sheet {
+    inset: 0;
+    inset-inline-start: auto;
+    width: 480px;
+    height: 100vh;
+    height: 100dvh;
+    border-top: 0;
+    border-inline-start: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .sheet-grip {
+    display: none;
+  }
+  .sheet-head {
+    padding-top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-up 0.25s ease-out;
+  }
+  @media (min-width: 768px) {
+    .sheet[open] {
+      animation-name: sheet-side;
+    }
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-side {
+  from {
+    transform: translateX(-100%);
+  }
+}

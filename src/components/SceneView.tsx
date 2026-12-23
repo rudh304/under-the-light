@@ -1,9 +1,8 @@
 import type { Scene, Unit } from '../content/types'
-import { ContentIcon, ICON_SECTION } from './ContentIcon'
 import { mapsOf } from '../maps/data'
 import { MapView } from '../maps/MapView'
 import { Blocks } from './Blocks'
-import { Inline } from './Inline'
+import { SectionView } from './SectionView'
 
 export const arNum = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 
@@ -56,18 +55,7 @@ export function SceneView({ scene }: { scene: Scene }) {
         <p className="scene-place">{scene.place}</p>
       </header>
       {scene.sections.map((sec) => (
-        <section key={sec.id} className="sec" id={sec.id} data-toc={sec.id} aria-labelledby={`${sec.id}-t`}>
-          <h4 className="sec-title" id={`${sec.id}-t`} data-c="sec">
-            <ContentIcon name={sec.icon} size={ICON_SECTION} />
-            <span className="sec-num" dir="ltr">
-              {sec.num}
-            </span>
-            <span>
-              <Inline text={sec.title} />
-            </span>
-          </h4>
-          <Blocks blocks={sec.blocks} />
-        </section>
+        <SectionView key={sec.id} sec={sec} />
       ))}
       {mapsOf(scene.id).map((m) => (
         <MapView key={m.id} map={m} />

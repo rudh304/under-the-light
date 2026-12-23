@@ -377,6 +377,12 @@ a.row-body:hover {
 .raise-btn:hover:not(:disabled) {
   background: var(--stage);
 }
+/* عند وجود موضع محفوظ: «أكملي…» هو الرئيسي، و«ارفعي الستارة» تحته ثانويًا */
+.raise-quiet {
+  border-color: rgba(200, 162, 94, 0.45);
+  color: var(--text);
+  font-size: 0.92rem;
+}
 
 /* ---------- الخشبة واللقطات ---------- */
 .theater {
@@ -492,6 +498,43 @@ li.shot {
   margin-inline-end: auto;
   color: var(--dim);
   font-size: 0.88rem;
+}
+/* أجزاء المشهدين 4 و5: أزرار صغيرة متاحة دائمًا، والحالي بالنحاس */
+.parts {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: 760px;
+  margin: 0 auto 0.35rem;
+}
+.part-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.part-btn[aria-current] {
+  border-color: var(--brass);
+  color: var(--brass);
+  font-weight: 600;
+}
+.part-btn:hover {
+  color: var(--text);
+}
+.part-btn:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* شريط اللقطات بصف الأجزاء أطول: مسافة أكبر أسفل الخشبة */
+.theater.has-parts {
+  padding-bottom: 245px;
 }
 
 /* ---------- البروفة ---------- */

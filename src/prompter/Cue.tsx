@@ -1,8 +1,8 @@
 // «إشارة» واحدة: سؤال من questions.json أو سطر «لمن هذه الجملة؟»، ثم النتيجة وwhy وwrong ورابط «ارجعي للقطة».
 // كل تفاعل بالنقر أو لوحة المفاتيح، بلا سحب.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { Inline } from '../components/Inline'
+import { BackLink } from '../components/SectionSheet'
 import { plainText } from '../content/inline'
 import { displayOrder, isCorrect, type Answer } from './engine'
 import type { Match, Mcq, Order, Question, Tf, WhoseGroup, WhoseLine } from './types'
@@ -52,9 +52,7 @@ export function Feedback({
         </p>
       )}
       <div className="fb-actions">
-        <Link className="back-link" to={href}>
-          ارجعي للقطة
-        </Link>
+        <BackLink href={href} />
         {onNext && (
           <button type="button" className="btn btn-main" onClick={onNext}>
             {nextLabel}

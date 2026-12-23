@@ -1,5 +1,6 @@
-// المشهد: الستارة ← اللقطات تحت الضوء مع صف المقاعد ← تمارين الأكواد إن وُجدت ← البروفة بخمس إشارات
-import { useCallback, useEffect, useMemo, useState } from 'react'
+// المشهد: الستارة ← اللقطات تحت الضوء مع صف المقاعد ← تمارين الأكواد إن وُجدت ← البروفة بخمس إشارات.
+// المشهدان 4 و5 مقسّمان إلى أجزاء (parts.ts)، وأبعد لقطة وصلتها تُحفظ (position.ts) فتكمل منها.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { arNum, hasIntro } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
@@ -12,6 +13,8 @@ import { prompter } from '../prompter/data'
 import { MissedList, Runner, type Item } from '../prompter/Runner'
 import { Curtain, FADE_MS, OPEN_MS, reducedMotion } from '../theater/Curtain'
 import { nextOf, prevOf, SCENE_ORDER, sceneEntry } from '../theater/order'
+import { partAt, partsOf } from '../theater/parts'
+import { anchorOf, clearFurthest, furthest, resolveAnchor, saveFurthest } from '../theater/position'
 import { buildRehearsal } from '../theater/rehearsal'
 import { SceneStage } from '../theater/SceneStage'
 import { buildShots, firstShotOf } from '../theater/shots'
@@ -63,20 +66,36 @@ function Theater({ id }: { id: string }) {
   const navigate = useNavigate()
   const withIntro = firstInUnit && hasIntro(unit)
   const shots = useMemo(() => buildShots(scene, withIntro), [scene, withIntro])
+  const parts = useMemo(() => partsOf(scene, shots), [scene, shots])
   const last = shots.length - 1
   const sectionFromHash = scene.sections.findIndex((s) => `#${s.id}` === decodeURIComponent(hash))
+
+  // أبعد لقطة وصلتها (محفوظة بموضعها في المحتوى). إن لم يعد قسمها موجودًا يُمسح الموضع
+  const [saved] = useState(() => {
+    const a = furthest.get()[id]
+    if (!a) return null
+    const i = resolveAnchor(scene, unit, shots, a)
+    if (i === null) clearFurthest(id)
+    return i
+  })
+  const reach = useRef(saved ?? 0)
+  // داخل الزيارة: أبعد لقطة في كل جزء، فالعودة إلى جزء تجد مكانها فيه
+  const partReach = useRef(new Map<number, number>())
 
   const [phase, setPhase] = useState<Phase>(sectionFromHash >= 0 ? 'stage' : 'curtain')
   const [current, setCurrent] = useState(sectionFromHash >= 0 ? firstShotOf(shots, sectionFromHash) : 0)
   const [run, setRun] = useState<{ items: Item[]; key: number } | null>(null)
   const shown = spec ? Infinity : current
+  const partIdx = parts ? partAt(parts, current) : 0
+  const part = parts && !spec ? parts[partIdx] : undefined
 
-  const raise = () => {
+  const raise = (from: number) => {
+    setCurrent(from)
     setPhase('opening')
     setTimeout(() => setPhase('stage'), reducedMotion() ? FADE_MS : OPEN_MS)
   }
 
-  // «ارجعي للقطة» من البروفة: يفتح القسم في المشهد
+  // رابط فيه قسم المشهد (/scene/sNN#القسم): يفتح القسم في المشهد
   useEffect(() => {
     if (sectionFromHash < 0) return
     setPhase('stage')
@@ -88,8 +107,45 @@ function Theater({ id }: { id: string }) {
     })
   }, [hash, sectionFromHash, shots, scene.sections, id, navigate])
 
-  const next = useCallback(() => setCurrent((c) => Math.min(c + 1, last)), [last])
+  // الانتقال إلى لقطة: الخطوة الطبيعية للأمام وحدها تزيد أبعد لقطة (الرجوع والقفز إلى جزء لا يغيّرانها)
+  const goTo = useCallback(
+    (to: number, from: number) => {
+      setCurrent(to)
+      if (to === from + 1 && to > reach.current) {
+        reach.current = to
+        saveFurthest(id, anchorOf(scene, unit, shots, to))
+      }
+    },
+    [id, scene, unit, shots],
+  )
+
+  // الجزء: آخر لقطة وصلتها فيه في هذه الزيارة؛ وإلا فما قبل أبعد لقطة يُعدّ مقروءًا، وما بعدها يبدأ من أوله
+  const partTarget = useCallback(
+    (p: number) => {
+      const ps = parts!
+      const mem = partReach.current.get(p)
+      if (mem !== undefined) return mem
+      const r = partAt(ps, reach.current)
+      return p < r ? ps[p].end : p === r ? reach.current : ps[p].start
+    },
+    [parts],
+  )
+
+  const next = useCallback(() => {
+    if (current >= last) return
+    // في آخر الجزء: «الجزء التالي»
+    if (parts && current === parts[partAt(parts, current)].end) goTo(partTarget(partAt(parts, current) + 1), current)
+    else goTo(current + 1, current)
+  }, [current, last, parts, goTo, partTarget])
   const prev = useCallback(() => setCurrent((c) => Math.max(c - 1, 0)), [])
+  const goPart = (p: number) => setCurrent(partTarget(p))
+
+  // على الخشبة فقط: والستارة مغلقة لم تصل الطالبة إلى أي لقطة بعد
+  useEffect(() => {
+    if (!parts || spec || phase !== 'stage') return
+    const p = partAt(parts, current)
+    partReach.current.set(p, Math.max(partReach.current.get(p) ?? current, current))
+  }, [current, parts, spec, phase])
 
   const startRehearsal = useCallback(() => {
     setRun({ items: buildRehearsal(id, prevOf(id), pools), key: Date.now() })
@@ -97,13 +153,14 @@ function Theater({ id }: { id: string }) {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [id])
 
-  // لوحة المفاتيح: ← أو المسافة للتالي، → أو Shift+المسافة للسابق (الصفحة RTL)
+  // لوحة المفاتيح: ← أو المسافة للتالي، → أو Shift+المسافة للسابق (الصفحة RTL). لا تعمل وورقة مفتوحة
   useEffect(() => {
     if (phase !== 'stage' || spec) return
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return
+      if (document.querySelector('dialog[open]')) return
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable="true"], [role="tab"], .drill')) return
+      if (t.closest('input, textarea, select, [contenteditable="true"], [role="tab"], .drill, dialog')) return
       const onControl = !!t.closest('button, a')
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
@@ -121,20 +178,44 @@ function Theater({ id }: { id: string }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [phase, spec, next, prev])
 
-  // اللقطة الحالية تُحضر إلى مجال النظر
+  // اللقطة الحالية تُحضر إلى مجال النظر. وعند تغيّر الجزء ينتقل التركيز إلى أول عنوان فيه،
+  // وتعود الصفحة إلى أعلى الخشبة إن كانت اللقطة أول الجزء
+  const lastPart = useRef(partIdx)
   useEffect(() => {
     if (phase !== 'stage' || spec) return
+    const partChanged = lastPart.current !== partIdx
+    lastPart.current = partIdx
+    if (partChanged && part) {
+      const head = document.querySelector<HTMLElement>('.stage .sec-title')
+      if (head) {
+        head.tabIndex = -1
+        head.focus({ preventScroll: true })
+      }
+      if (current === part.start) {
+        document.querySelector('.stage')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+        return
+      }
+    }
     const el = document.querySelector<HTMLElement>(`[data-shot="${current}"]`)
     if (!el) return
     const r = el.getBoundingClientRect()
-    const bar = 140
-    if (r.top < 100 || r.bottom > innerHeight - bar)
-      el.scrollIntoView({ block: r.height > innerHeight - 240 ? 'start' : 'center', behavior: reducedMotion() ? 'instant' : 'smooth' })
+    const bar = part ? 190 : 140 // ارتفاع شريط اللقطات (بصف الأجزاء أطول)
+    if (partChanged || r.top < 100 || r.bottom > innerHeight - bar)
+      el.scrollIntoView({ block: r.height > innerHeight - 240 ? 'start' : 'center', behavior: reducedMotion() || partChanged ? 'instant' : 'smooth' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, phase, spec])
 
   const atEnd = spec || current === last
   const hasDrills = drillsOf(id).length > 0
+  const atPartEnd = !!part && current === part.end && current < last
+  // زر المتابعة: الرئيسي وعليه التركيز، و«ارفعي الستارة» تحته ثانويًا. لا يظهر عند اللقطة الأولى
+  const resume = !spec && saved !== null && saved > 0 ? saved : null
+  const resumeLabel =
+    resume === null
+      ? ''
+      : parts
+        ? `أكملي من الجزء ${arNum(partAt(parts, resume) + 1)}، اللقطة ${arNum(resume - parts[partAt(parts, resume)].start + 1)}`
+        : `أكملي من اللقطة ${arNum(resume + 1)}`
 
   return (
     <>
@@ -142,17 +223,28 @@ function Theater({ id }: { id: string }) {
       <Curtain state={phase === 'curtain' ? 'closed' : phase === 'opening' ? 'opening' : 'open'}>
         <p className="curtain-num">المشهد {arNum(scene.n)}</p>
         <p className="curtain-title">{scene.title}</p>
-        <button type="button" className="btn btn-main raise-btn" onClick={raise} disabled={phase === 'opening'}>
+        {resume !== null && (
+          <button type="button" className="btn btn-main raise-btn" onClick={() => raise(resume)} disabled={phase === 'opening'} data-c="resume">
+            {resumeLabel}
+          </button>
+        )}
+        <button
+          type="button"
+          className={resume === null ? 'btn btn-main raise-btn' : 'btn raise-btn raise-quiet'}
+          onClick={() => raise(0)}
+          disabled={phase === 'opening'}
+          data-c="raise"
+        >
           ارفعي الستارة
         </button>
       </Curtain>
 
-      <main id="main" className={`theater ${spec ? 'is-full' : ''}`} tabIndex={-1} aria-hidden={phase === 'curtain' || undefined}>
+      <main id="main" className={`theater ${spec ? 'is-full' : ''} ${part ? 'has-parts' : ''}`} tabIndex={-1} aria-hidden={phase === 'curtain' || undefined}>
         {phase === 'rehearsal' && run ? (
           <Rehearsal id={id} run={run} onRestart={startRehearsal} onBack={() => setPhase('stage')} />
         ) : (
           <>
-            <SceneStage scene={scene} unit={unit} withIntro={withIntro} shots={shots} current={shown} onAdvance={next} />
+            <SceneStage scene={scene} unit={unit} withIntro={withIntro} shots={shots} current={shown} part={part} onAdvance={next} />
             {atEnd && (
               <section className="scene-end" aria-label="بعد آخر لقطة">
                 {mapsOf(id).map((m) => (
@@ -178,21 +270,32 @@ function Theater({ id }: { id: string }) {
 
       {phase === 'stage' && !spec && (
         <nav className="shot-bar" aria-label="التنقل بين اللقطات">
+          {parts && (
+            <div className="parts" role="group" aria-label="أجزاء المشهد" data-c="parts">
+              {parts.map((_, p) => (
+                <button key={p} type="button" className="part-btn" aria-current={p === partIdx ? 'step' : undefined} onClick={() => goPart(p)}>
+                  الجزء {arNum(p + 1)}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="seats" aria-hidden="true">
-            {shots.map((_, i) => (
-              <span key={i} className={i <= current ? 'seat is-lit' : 'seat'} />
+            {shots.slice(part?.start ?? 0, (part?.end ?? last) + 1).map((_, k) => (
+              <span key={k} className={k + (part?.start ?? 0) <= current ? 'seat is-lit' : 'seat'} />
             ))}
           </div>
           <div className="shot-controls">
-            <span className="shot-count" aria-live="polite">
-              اللقطة {arNum(current + 1)} من {arNum(shots.length)}
+            <span className="shot-count" aria-live="polite" data-c="shot-count">
+              {part && parts
+                ? `الجزء ${arNum(partIdx + 1)} من ${arNum(parts.length)} · اللقطة ${arNum(current - part.start + 1)} من ${arNum(part.end - part.start + 1)}`
+                : `اللقطة ${arNum(current + 1)} من ${arNum(shots.length)}`}
             </span>
             <button type="button" className="btn" onClick={prev} disabled={current === 0}>
               السابق
             </button>
             {current < last ? (
               <button type="button" className="btn btn-main" onClick={next}>
-                التالي
+                {atPartEnd ? 'الجزء التالي' : 'التالي'}
               </button>
             ) : (
               <button type="button" className="btn btn-main" onClick={startRehearsal}>
@@ -219,7 +322,11 @@ function Rehearsal({ id, run, onRestart, onBack }: { id: string; run: { items: I
         hands
         onRestart={onRestart}
         restartLabel="نعيد البروفة؟"
-        onFinish={(score) => saveRehearsal(id, score)}
+        onFinish={(score) => {
+          saveRehearsal(id, score)
+          // ارتفعت الستارة: زيارة المراجعة تبدأ من أول المشهد
+          if (score >= PASS_SCORE) clearFurthest(id)
+        }}
         summary={(score, missed) =>
           score >= PASS_SCORE ? (
             <div className="result is-pass" data-c="pass">

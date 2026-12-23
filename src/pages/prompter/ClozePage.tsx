@@ -1,8 +1,8 @@
 // «أكملي السطر»: يظهر start، و«همسة» تكشف end، ثم «تذكّرتها» أو «نسيتها».
 // المنسيّ يعود بعد 3 أسطر، ويُحفظ ليأتي أولًا في الجلسة التالية.
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { arNum } from '../../components/SceneView'
+import { BackLink } from '../../components/SectionSheet'
 import { T } from '../../prompter/Cue'
 import { prompter, unitOf } from '../../prompter/data'
 import { forgotten, markCloze } from '../../prompter/store'
@@ -98,9 +98,7 @@ export function ClozePage() {
               <button type="button" className="btn btn-err" onClick={() => rate(false)}>
                 نسيتها
               </button>
-              <Link className="back-link" to={c.href}>
-                ارجعي للقطة
-              </Link>
+              <BackLink href={c.href} />
             </div>
           )}
         </div>

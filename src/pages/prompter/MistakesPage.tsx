@@ -1,7 +1,7 @@
 // «أخطائي»: كل ما أُخطئ فيه في أي مكان، ويخرج بعد إجابتين صحيحتين متتاليتين
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { arNum } from '../../components/SceneView'
+import { BackLink } from '../../components/SectionSheet'
 import { T } from '../../prompter/Cue'
 import { prompter, questionById, whoseLineById } from '../../prompter/data'
 import { shuffle } from '../../prompter/engine'
@@ -72,9 +72,7 @@ export function MistakesPage() {
                             {Array.from({ length: STREAK_TO_CLEAR }, (_, k) => (k < streak ? '●' : '○')).join('')}
                           </span>
                           <T text={itemText(it)} />
-                          <Link className="back-link" to={itemHref(it)}>
-                            ارجعي للقطة
-                          </Link>
+                          <BackLink href={itemHref(it)} />
                         </li>
                       )
                     })}

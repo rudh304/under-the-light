@@ -1,0 +1,394 @@
+// npm run test:keys
+// لوحة المفاتيح والسجل في متصفح حقيقي (360×740): الأسهم والمسافة وTab وEsc في المشهد، وحفظ أبعد لقطة،
+// وأجزاء المشهد 5، وورقة «ارجعي للقطة» (الإغلاق مرة واحدة، زر الرجوع وللأمام، تحديث الصفحة، ?scene=)،
+// وتمارين الأكواد وأسئلة الترتيب والمطابقة باللوحة وحدها.
+// يحتاج متصفح Chrome أو Edge على الجهاز (أو مساره في BROWSER).
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { preview } from 'vite'
+import puppeteer, { type Page } from 'puppeteer-core'
+import { root } from './build-content'
+import type { Prompter } from '../src/prompter/types'
+
+const CANDIDATES = [
+  process.env.BROWSER,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].filter((p): p is string => !!p)
+
+const P = 'under-the-light:'
+const prompter = JSON.parse(readFileSync(join(root, 'src', 'data', 'prompter.json'), 'utf8')) as Prompter
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const fails: string[] = []
+const log: string[] = []
+const check = (ok: boolean, what: string, got?: unknown) => {
+  log.push(`${ok ? '✓' : '✗'} ${what}${ok || got === undefined ? '' : ` (${JSON.stringify(got)})`}`)
+  if (!ok) fails.push(`${what}${got === undefined ? '' : `: ${JSON.stringify(got)}`}`)
+}
+
+const count = (page: Page) => page.$eval('[data-c="shot-count"]', (e) => e.textContent ?? '').catch(() => '')
+const idx = (page: Page) => page.evaluate(() => (history.state as { idx?: number } | null)?.idx ?? -1)
+const sheetOpen = (page: Page) => page.evaluate(() => !!document.querySelector('dialog.sheet[open]'))
+const active = (page: Page) =>
+  page.evaluate(() => {
+    const a = document.activeElement as HTMLElement | null
+    return { c: a?.dataset.c ?? '', text: (a?.textContent ?? '').trim().slice(0, 40), label: a?.getAttribute('aria-label') ?? '', tag: a?.tagName ?? '', inSheet: !!a?.closest('dialog.sheet') }
+  })
+const press = async (page: Page, key: Parameters<Page['keyboard']['press']>[0], n = 1) => {
+  for (let i = 0; i < n; i++) {
+    await page.keyboard.press(key)
+    await wait(60)
+  }
+}
+// Tab حتى يصل التركيز إلى عنصر يطابق المحدد (الوصول باللوحة وحدها)
+async function tabTo(page: Page, sel: string, max = 120) {
+  for (let i = 0; i < max; i++) {
+    if (await page.evaluate((s) => !!document.activeElement?.matches(s), sel)) return true
+    await page.keyboard.press('Tab')
+  }
+  return page.evaluate((s) => !!document.activeElement?.matches(s), sel)
+}
+async function raise(page: Page) {
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.shot-bar', { timeout: 4000 })
+  await wait(200)
+}
+const setStore = (page: Page, items: Record<string, unknown>) =>
+  page.evaluate(
+    (p, it) => {
+      localStorage.clear()
+      for (const [k, v] of Object.entries(it)) localStorage.setItem(p + k, JSON.stringify(v))
+    },
+    P,
+    items,
+  )
+const passed = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { best: 5, passed: true }]))
+
+// يجيب «خطأ في البروفة» بالنقر ليظهر «ارجعي للقطة»
+async function answerBug(page: Page, id: string, line: number) {
+  // نقر DOM مباشر: هذا تجهيز لا اختبار، والشريط الثابت قد يغطي السطر
+  await page.$eval(`#drill-${id} .ln-btn:nth-child(${line + 1})`, (e) => (e as HTMLElement).click())
+  await page.waitForSelector(`#drill-${id} .fixes button`, { timeout: 3000 })
+  await page.$eval(`#drill-${id} .fixes button`, (e) => (e as HTMLElement).click())
+  await page.waitForSelector(`#drill-${id} [data-c="back-link"]`, { timeout: 3000 })
+}
+async function openSheetFrom(page: Page, sel: string) {
+  await page.$eval(sel, (e) => (e as HTMLElement).focus())
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('dialog.sheet[open]', { timeout: 2000 }).catch(() => {})
+  await wait(150)
+}
+
+async function sceneKeys(page: Page, base: string) {
+  await page.goto(`${base}/`, { waitUntil: 'networkidle0' })
+  await setStore(page, {})
+  await page.goto(`${base}/scene/s01`, { waitUntil: 'networkidle0' })
+  await wait(200)
+  check((await active(page)).c === 'raise', 'الستارة: التركيز على «ارفعي الستارة»', await active(page))
+  await raise(page)
+  check((await count(page)).startsWith('اللقطة ١ من'), 'المشهد يبدأ من اللقطة ١', await count(page))
+  await press(page, 'ArrowLeft')
+  check((await count(page)).startsWith('اللقطة ٢ '), '← للتالي', await count(page))
+  await press(page, 'Space')
+  check((await count(page)).startsWith('اللقطة ٣ '), 'المسافة للتالي', await count(page))
+  await press(page, 'ArrowRight')
+  check((await count(page)).startsWith('اللقطة ٢ '), '→ للسابق', await count(page))
+  await page.keyboard.down('Shift')
+  await press(page, 'Space')
+  await page.keyboard.up('Shift')
+  check((await count(page)).startsWith('اللقطة ١ '), 'Shift+المسافة للسابق', await count(page))
+  const reached = await tabTo(page, '.shot-controls .btn-main')
+  check(reached, 'Tab يصل إلى «التالي»')
+  await press(page, 'Space')
+  check((await count(page)).startsWith('اللقطة ٢ '), 'المسافة على زر «التالي» تتقدم لقطة واحدة', await count(page))
+
+  // أبعد لقطة: 5، ثم الرجوع لا ينقصها
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await press(page, 'ArrowLeft', 3)
+  await press(page, 'ArrowRight', 2)
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(200)
+  const a1 = await active(page)
+  check(a1.c === 'resume' && a1.text === 'أكملي من اللقطة ٥', 'بعد التحديث: «أكملي من اللقطة ٥» رئيسي وعليه التركيز (الرجوع لم ينقصه)', a1)
+  await press(page, 'Tab')
+  check((await active(page)).c === 'raise', 'Tab إلى «ارفعي الستارة» تحته', await active(page))
+  await raise(page)
+  check((await count(page)).startsWith('اللقطة ١ '), '«ارفعي الستارة» من البداية', await count(page))
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(200)
+  check((await active(page)).text === 'أكملي من اللقطة ٥', '«ارفعي الستارة» لم يمسح الموضع', await active(page))
+  await raise(page)
+  check((await count(page)).startsWith('اللقطة ٥ '), '«أكملي» يعود إلى اللقطة ٥', await count(page))
+}
+
+async function partsKeys(page: Page, base: string) {
+  await setStore(page, { rehearsals: passed(['s01', 's02', 's03', 's04']) })
+  await page.goto(`${base}/scene/s05`, { waitUntil: 'networkidle0' })
+  await wait(200)
+  await raise(page)
+  check((await count(page)) === 'الجزء ١ من ٤ · اللقطة ١ من ٣٦', 'المشهد ٥: العدّاد للجزء', await count(page))
+  const secs = () => page.$$eval('.stage .sec-num', (els) => els.map((e) => e.textContent))
+  const seats = () => page.$$eval('.seats .seat', (els) => els.length)
+  check((await seats()) === 36, 'المقاعد للجزء وحده', await seats())
+  check(await tabTo(page, '.part-btn:nth-child(3)'), 'Tab يصل إلى زر الجزء ٣')
+  await press(page, 'Enter')
+  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ١ من ٢٧', 'زر الجزء ٣', await count(page))
+  check((await secs()).join() === '4.5', 'الجزء ٣ يعرض أقسامه وحدها', await secs())
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(200)
+  check(!(await page.$('[data-c="resume"]')), 'القفز إلى جزء لاحق لا يُحتسب قبل «التالي»')
+  await raise(page)
+  await tabTo(page, '.part-btn:nth-child(3)')
+  await press(page, 'Enter')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await press(page, 'ArrowLeft', 3)
+  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٤ من ٢٧', 'التالي داخل الجزء ٣', await count(page))
+  await tabTo(page, '.part-btn:nth-child(1)')
+  await press(page, 'Enter')
+  check((await count(page)) === 'الجزء ١ من ٤ · اللقطة ١ من ٣٦', 'الجزء ١ زارته في هذه الزيارة عند لقطته الأولى: يعود إليها', await count(page))
+  await tabTo(page, '.part-btn:nth-child(3)')
+  await press(page, 'Enter')
+  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٤ من ٢٧', 'العودة إلى الجزء ٣ تجد مكانها لا أوله', await count(page))
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(200)
+  const r = await active(page)
+  check(r.c === 'resume' && r.text === 'أكملي من الجزء ٣، اللقطة ٤', '«أكملي من الجزء ٣، اللقطة ٤» (الرجوع إلى الجزء ١ لم يغيّره)', r)
+  await raise(page)
+  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٤ من ٢٧', '«أكملي» في المشهد ٥', await count(page))
+  // زيارة جديدة: الجزء ١ قبل أبعد لقطة ولم تزره بعد، فيظهر كاملًا
+  await tabTo(page, '.part-btn:nth-child(1)')
+  await press(page, 'Enter')
+  check((await count(page)) === 'الجزء ١ من ٤ · اللقطة ٣٦ من ٣٦', 'زيارة جديدة: جزء سابق يظهر كاملًا', await count(page))
+  check((await page.$eval('.shot-controls .btn-main', (e) => e.textContent)) === 'الجزء التالي', 'آخر الجزء: «الجزء التالي»')
+  await tabTo(page, '.part-btn:nth-child(4)')
+  await press(page, 'Enter')
+  check((await count(page)) === 'الجزء ٤ من ٤ · اللقطة ١ من ٢٨', 'جزء لاحق يبدأ من أوله', await count(page))
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await press(page, 'ArrowRight')
+  check((await count(page)) === 'الجزء ٣ من ٤ · اللقطة ٢٧ من ٢٧', '«السابق» من أول الجزء إلى آخر الذي قبله', await count(page))
+  await press(page, 'ArrowLeft')
+  check((await count(page)) === 'الجزء ٤ من ٤ · اللقطة ١ من ٢٨', '← في آخر الجزء ينتقل إلى الجزء التالي', await count(page))
+}
+
+async function sheetKeys(page: Page, base: string) {
+  const store = { rehearsals: passed(['s01', 's02', 's03', 's04', 's05']) }
+  await page.goto(`${base}/`, { waitUntil: 'networkidle0' })
+  await setStore(page, store)
+  await page.goto(`${base}/scene/s06`, { waitUntil: 'networkidle0' })
+  await wait(200)
+  await raise(page)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  for (let i = 0; i < 60 && !(await page.$('.scene-end')); i++) await press(page, 'ArrowLeft')
+  await answerBug(page, 'b01', 5)
+  const bl = '#drill-b01 [data-c="back-link"]'
+  await page.$eval(bl, (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await wait(200)
+  const y0 = await page.evaluate(() => scrollY)
+  const i0 = await idx(page)
+  const c0 = await count(page)
+
+  // الفتح: خطوة واحدة في السجل، والتركيز داخل الورقة، والرابط لا يتغير
+  await openSheetFrom(page, bl)
+  check(await sheetOpen(page), 'Enter على «ارجعي للقطة» يفتح الورقة')
+  check((await idx(page)) === i0 + 1, 'الفتح يضيف خطوة واحدة', [i0, await idx(page)])
+  check((await active(page)).inSheet, 'التركيز داخل الورقة')
+  check(await page.evaluate(() => !document.querySelector('dialog.sheet [id]:not(.sheet-title)')), 'لا id ثابت داخل الورقة')
+  check(
+    await page.$eval('dialog.sheet .sheet-booklet', (a) => a.getAttribute('target') === '_blank' && (a.getAttribute('rel') ?? '').includes('noopener') && a.textContent!.includes('نافذة جديدة')),
+    '«افتحيه في الكتيّب» نافذة جديدة ومذكور لقارئات الشاشة',
+  )
+  await press(page, 'ArrowRight')
+  await press(page, 'Space')
+  check((await count(page)) === c0 && (await sheetOpen(page)), 'الأسهم والمسافة لا تحرّك اللقطات والورقة مفتوحة', await count(page))
+  check(await tabTo(page, 'dialog.sheet .sheet-close', 20), 'Tab يصل إلى «إغلاق» داخل الورقة')
+
+  // Esc: تُغلق، ويعود التركيز والسجل وموضع الصفحة، والإجابة باقية
+  await press(page, 'Escape')
+  await wait(250)
+  check(!(await sheetOpen(page)), 'Esc يغلق الورقة')
+  check((await idx(page)) === i0, 'بعد الإغلاق يعود موضع السجل', [i0, await idx(page)])
+  check((await active(page)).c === 'back-link', 'التركيز يعود إلى «ارجعي للقطة»', await active(page))
+  check((await page.evaluate(() => scrollY)) === y0, 'موضع الصفحة كما كان', [y0, await page.evaluate(() => scrollY)])
+  check(!!(await page.$('#drill-b01 [data-c="feedback"]')), 'الإجابة باقية')
+
+  // الإغلاق مرة واحدة: Esc متكرر، ثم «إغلاق» والنقر خارجها معًا في لحظة واحدة
+  await openSheetFrom(page, bl)
+  await press(page, 'Escape', 3)
+  await wait(300)
+  check(!(await sheetOpen(page)) && (await idx(page)) === i0 && page.url().includes('/scene/s06'), 'Esc ثلاث مرات: رجوع واحد فقط', [await idx(page), page.url()])
+  await openSheetFrom(page, bl)
+  await page.evaluate(() => {
+    const d = document.querySelector('dialog.sheet') as HTMLDialogElement
+    const b = d.querySelector('.sheet-close') as HTMLButtonElement
+    b.click()
+    b.click()
+    d.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    b.click()
+  })
+  await wait(300)
+  check(!(await sheetOpen(page)) && (await idx(page)) === i0 && !!(await page.$('#drill-b01 [data-c="feedback"]')), '«إغلاق» والنقر خارجها معًا: رجوع واحد فقط', await idx(page))
+
+  // زر رجوع الجهاز يغلقها، و«للأمام» يفتحها سليمة، والإجابة باقية
+  await openSheetFrom(page, bl)
+  await page.evaluate(() => history.back())
+  await wait(300)
+  check(!(await sheetOpen(page)) && (await idx(page)) === i0 && !!(await page.$('#drill-b01 [data-c="feedback"]')), 'رجوع الجهاز يغلق الورقة والإجابة باقية', await idx(page))
+  await page.evaluate(() => history.forward())
+  await wait(300)
+  check((await sheetOpen(page)) && !!(await page.$('#drill-b01 [data-c="feedback"]')), '«للأمام» يفتح الورقة سليمة والإجابة باقية')
+  await press(page, 'Escape')
+  await wait(250)
+  check(!(await sheetOpen(page)) && (await idx(page)) === i0, 'الإغلاق بعد «للأمام»', await idx(page))
+
+  // بعد الإغلاق: الأسهم تعمل من جديد
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await press(page, 'ArrowRight')
+  check((await count(page)) !== c0, 'بعد الإغلاق تعود الأسهم', await count(page))
+
+  // ضغطة رجوع واحدة بعد الإغلاق تذهب إلى الصفحة السابقة فعلًا
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), page.evaluate(() => history.back())])
+  await wait(200)
+  check(new URL(page.url()).pathname === '/', 'رجوع واحد بعد الإغلاق إلى الصفحة السابقة', page.url())
+
+  // تحديث الصفحة والورقة مفتوحة: لا خطوتان متطابقتان
+  await page.goto(`${base}/scene/s06`, { waitUntil: 'networkidle0' })
+  await wait(200)
+  await raise(page) // «أكملي» إلى آخر لقطة
+  await answerBug(page, 'b01', 5)
+  const j0 = await idx(page)
+  await openSheetFrom(page, bl)
+  await page.reload({ waitUntil: 'networkidle0' })
+  await wait(400)
+  check(!(await sheetOpen(page)) && (await idx(page)) === j0, 'بعد التحديث: الورقة مغلقة والسجل في موضعه', [j0, await idx(page)])
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), page.evaluate(() => history.back())])
+  await wait(200)
+  check(new URL(page.url()).pathname === '/', 'بعد التحديث: رجوع واحد إلى الصفحة السابقة', page.url())
+
+  // ?scene= في تدريب الأكواد
+  await page.goto(`${base}/prompter/code?scene=s07`, { waitUntil: 'networkidle0' })
+  await answerBug(page, 'b02', 0)
+  await openSheetFrom(page, '#drill-b02 [data-c="back-link"]')
+  check((await sheetOpen(page)) && new URL(page.url()).search === '?scene=s07', 'الورقة في تدريب الأكواد تحافظ على ?scene=', page.url())
+  await press(page, 'Escape')
+  await wait(250)
+  check(new URL(page.url()).search === '?scene=s07', 'بعد الإغلاق ?scene= باقٍ', page.url())
+}
+
+async function drillKeys(page: Page, base: string) {
+  await page.goto(`${base}/prompter/code?scene=s07`, { waitUntil: 'networkidle0' })
+  // خطأ في البروفة
+  check(await tabTo(page, '#drill-b02 .ln-btn'), 'خطأ في البروفة: Tab إلى السطر')
+  await press(page, 'Enter')
+  check((await page.$eval('#drill-b02 .drill-status', (e) => e.textContent)) === 'اختاري التصحيح:', 'Enter على السطر الخاطئ')
+  check(await tabTo(page, '#drill-b02 .fixes button'), 'Tab إلى التصحيحات')
+  await press(page, 'Enter')
+  check(!!(await page.$('#drill-b02 [data-c="feedback"]')), 'Enter يختار التصحيح')
+
+  // ترتيب المشهد
+  const pid = await page.$eval('[data-c="drill-parsons"]', (e) => e.getAttribute('data-id'))
+  const card = `#drill-${pid} .parsons-stage li:first-child`
+  const first = await page.$eval(`${card} .parsons-line`, (e) => e.textContent!.trim())
+  check(await tabTo(page, `${card} .icon-btn:nth-child(2)`), 'ترتيب المشهد: Tab إلى ↓')
+  await press(page, 'Enter')
+  const moved = await page.$eval(`#drill-${pid} .parsons-stage li:nth-child(2) .parsons-line`, (e) => e.textContent!.trim())
+  check(moved === first && (await active(page)).label.includes(first), '↓ ينقل البطاقة والتركيز يتبعها', await active(page))
+  check(await tabTo(page, `#drill-${pid} .parsons-stage li:nth-child(2) .side-btn`, 5), 'Tab إلى ⤓')
+  await press(page, 'Enter')
+  check((await active(page)).label.startsWith('أعيدي') && (await active(page)).label.includes(first), '⤓ إلى الكواليس والتركيز يتبعها', await active(page))
+  check(await tabTo(page, `#drill-${pid} .check-btn`), 'Tab إلى «تحقّقي»')
+  await press(page, 'Enter')
+  check(!!(await page.$(`#drill-${pid} [data-c="feedback"]`)), 'Enter على «تحقّقي»')
+
+  // الخشبة الحية: Tab يضيف مسافتين، وEsc ثم Tab يخرج
+  const ta = '[data-c="drill-live"] textarea'
+  check(await tabTo(page, ta), 'الخشبة الحية: Tab إلى المحرر')
+  const v0 = await page.$eval(ta, (e) => (e as HTMLTextAreaElement).value.length)
+  await press(page, 'Tab')
+  const v1 = await page.$eval(ta, (e) => (e as HTMLTextAreaElement).value.length)
+  check(v1 === v0 + 2 && (await active(page)).tag === 'TEXTAREA', 'Tab داخل المحرر يضيف مسافتين', [v0, v1])
+  await press(page, 'Escape')
+  await press(page, 'Tab')
+  check((await active(page)).tag !== 'TEXTAREA', 'Esc ثم Tab يخرج من المحرر', await active(page))
+}
+
+async function cueKeys(page: Page, base: string) {
+  const order = prompter.questions.find((q) => q.type === 'order')!
+  const match = prompter.questions.find((q) => q.type === 'match')!
+  await setStore(page, { mistakes: { [order.id]: 0, [match.id]: 0 } })
+  await page.goto(`${base}/prompter/mistakes`, { waitUntil: 'networkidle0' })
+  check(await tabTo(page, 'main .btn-main'), 'أخطائي: Tab إلى «راجعيها مخلوطة»')
+  await press(page, 'Enter')
+  await wait(200)
+  for (let k = 0; k < 2; k++) {
+    const type = await page.$eval('[data-c="cue"]', (e) => e.getAttribute('data-type'))
+    if (type === 'order') {
+      const firstText = await page.$eval('.order-list li:first-child .order-text', (e) => e.textContent)
+      check(await tabTo(page, '.order-list li:first-child .icon-btn:nth-child(2)'), 'ترتيب: Tab إلى ↓')
+      await press(page, 'Enter')
+      check((await page.$eval('.order-list li:nth-child(2) .order-text', (e) => e.textContent)) === firstText, 'ترتيب: Enter ينقل العنصر')
+      check(await tabTo(page, '[data-c="cue"] .check-btn'), 'ترتيب: Tab إلى «تحقّقي»')
+      await press(page, 'Enter')
+    } else {
+      check(await tabTo(page, '[data-c="match-left"]'), 'مطابقة: Tab إلى اليسار')
+      await press(page, 'Enter')
+      for (let i = 0; i < 8 && (await page.$eval('[data-c="cue"] .check-btn', (b) => (b as HTMLButtonElement).disabled)); i++) {
+        await tabTo(page, '[data-c="match-right"]:not(.is-used)')
+        await press(page, 'Enter')
+      }
+      check(!(await page.$eval('[data-c="cue"] .check-btn', (b) => (b as HTMLButtonElement).disabled)), 'مطابقة: كل الأزواج باللوحة')
+      await tabTo(page, '[data-c="cue"] .check-btn')
+      await press(page, 'Enter')
+    }
+    check(!!(await page.$('[data-c="feedback"]')), `${type}: النتيجة ظاهرة`)
+    await tabTo(page, '[data-c="feedback"] .btn-main')
+    await press(page, 'Enter')
+    await wait(200)
+  }
+}
+
+async function main() {
+  const exe = CANDIDATES.find((p) => existsSync(p))
+  if (!exe) throw new Error('لا يوجد Chrome أو Edge. ضعي مسار المتصفح في BROWSER.')
+  const server = await preview({ root, preview: { port: 4339, strictPort: false }, logLevel: 'silent' })
+  const base = server.resolvedUrls!.local[0].replace(/\/$/, '')
+  const browser = await puppeteer.launch({ executablePath: exe, headless: true })
+  try {
+    const page = await browser.newPage()
+    await page.setViewport({ width: 360, height: 740 })
+    const errors: string[] = []
+    page.on('pageerror', (e) => !/loop guard/.test((e as Error).message) && errors.push((e as Error).message))
+    for (const [name, fn] of [
+      ['المشهد', sceneKeys],
+      ['الأجزاء', partsKeys],
+      ['الورقة', sheetKeys],
+      ['التمارين', drillKeys],
+      ['الأسئلة', cueKeys],
+    ] as const) {
+      log.push(`\n— ${name}`)
+      try {
+        await fn(page, base)
+      } catch (e) {
+        check(false, `${name}: توقف الاختبار`, (e as Error).message)
+      }
+    }
+    check(!errors.length, 'لا أخطاء JavaScript', errors)
+  } finally {
+    await browser.close()
+    await new Promise<void>((r) => server.httpServer.close(() => r()))
+  }
+  console.log(log.join('\n'))
+  if (fails.length) {
+    console.error(`\n✗ test:keys فشل (${fails.length})`)
+    process.exit(1)
+  }
+  console.log('\n✓ test:keys: لوحة المفاتيح والسجل وحفظ اللقطة والأجزاء تعمل.')
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

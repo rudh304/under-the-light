@@ -1,11 +1,13 @@
 // محرر بسيط: textarea بخط Mono وترقيم أسطر، وTab يضيف مسافتين.
 // Esc ثم Tab يخرج من المحرر، فلا تُحبس لوحة المفاتيح داخله.
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 export function CodeEditor({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const ta = useRef<HTMLTextAreaElement>(null)
   const gutter = useRef<HTMLDivElement>(null)
   const [escaped, setEscaped] = useState(false)
+  // معرّف فريد لكل محرر: في الصفحة الواحدة أكثر من تمرين خشبة حية
+  const keysId = `${useId()}-keys`
   const lines = value.split('\n').length
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -50,10 +52,10 @@ export function CodeEditor({ value, onChange, label }: { value: string; onChange
         autoCorrect="off"
         wrap="off"
         aria-label={label}
-        aria-describedby="editor-keys"
+        aria-describedby={keysId}
         data-c="editor"
       />
-      <span id="editor-keys" className="sr-only">
+      <span id={keysId} className="sr-only">
         Tab يضيف مسافتين. للخروج من المحرر اضغطي Esc ثم Tab.
       </span>
     </div>

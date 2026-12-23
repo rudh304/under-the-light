@@ -7,6 +7,9 @@ import { Inline } from './Inline'
 
 // رابط [رابط] إلى قسم آخر: داخل الكتيّب «#قسم»، وفي المشهد إلى الكتيّب نفسه (مفتوح دائمًا)
 export const NoteLinkBase = createContext<(t: LinkTarget) => string>((t) => t.href)
+// في ورقة «ارجعي للقطة» يفتح [رابط] الكتيّب في نافذة جديدة، فلا تنتهي البروفة تحت الورقة
+export const NoteLinkNewTab = createContext(false)
+export const NEW_TAB = 'تُفتح في نافذة جديدة'
 
 const LANG: Record<string, string> = { html: 'HTML', css: 'CSS', javascript: 'JavaScript' }
 
@@ -80,6 +83,7 @@ function List({ b }: { b: ListBlock }) {
 
 function Note({ b }: { b: NoteBlock }) {
   const linkFor = useContext(NoteLinkBase)
+  const newTab = useContext(NoteLinkNewTab)
   if (b.kind === 'trap')
     return (
       <p className="note note-trap" data-c="note-trap">
@@ -105,8 +109,9 @@ function Note({ b }: { b: NoteBlock }) {
       </span>
       <Inline text={b.text} />
       {b.targets?.map((t) => (
-        <a key={t.href} className="note-target" href={linkFor(t)}>
+        <a key={t.href} className="note-target" href={linkFor(t)} {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}>
           <Inline text={t.label} />
+          {newTab && <span className="sr-only"> ({NEW_TAB})</span>}
         </a>
       ))}
     </p>

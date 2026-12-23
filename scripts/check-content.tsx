@@ -278,7 +278,7 @@ for (const r of rows) {
 const qs = checkQuestions(booklet)
 const pr = checkPrompter(booklet, specs, err, warn)
 const prompterData = loadPrompter(booklet)
-const th = checkTheater(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
+const { rows: th, partRows } = checkTheater(booklet, prompterData, loadDrillsData(booklet, prompterData), err)
 const mp = checkMaps(booklet, err)
 const bidi = checkBidi(err)
 
@@ -328,6 +328,9 @@ console.log(`المجموع | ${DK.map((_, i) => `${pad(dsum.file[i], 3)}/${pad(
 
 console.log(`\nالمسرح: المشهد | اللقطات | أنواع إشارات البروفة في 500 بروفة`)
 for (const r of th) console.log(`${r.id} | ${pad(r.shots, 3)} | ${r.reh}`)
+console.log(`
+أجزاء المشهدين الطويلين (لقطات كل جزء):`)
+for (const r of partRows) console.log(r)
 
 console.log(`
 الخرائط: الخريطة | المشهد | الخانات | ما يُطمس منها`)
