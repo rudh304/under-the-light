@@ -787,3 +787,19 @@ li.shot {
     margin: 0;
   }
 }
+
+/* ---------- البهو على الشاشات الواسعة ---------- */
+@media (min-width: 1024px) {
+  .lobby {
+    max-width: 1040px;
+  }
+  .schedule {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .schedule > :not(.schedule-unit) {
+    grid-column: 1 / -1;
+  }
+}

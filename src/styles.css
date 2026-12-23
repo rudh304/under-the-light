@@ -198,7 +198,7 @@ strong {
 .booklet-main:focus {
   outline: none;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape) {
   .booklet {
     grid-template-columns: 300px minmax(0, 1fr);
     gap: 2.5rem;
@@ -1062,4 +1062,18 @@ td > .ci {
 }
 .table-wrap .ic {
   display: inline;
+}
+
+/* ---------- القراءة (المرحلة 5) ---------- */
+/* سطر النص لا يتجاوز قرابة 75 حرفًا عربيًا (يقيسه test:screens على نص فعلي من المحتوى، لا بوحدة ch التي تعتمد
+   على عرض الرقم 0). الجداول والخرائط وكتل الكود خارج هذا الحد فتأخذ العرض المتاح */
+:root {
+  --measure: 28.5em;
+}
+.sec .para,
+.sec .list,
+.sec .note,
+.unit-intro .para,
+.chapter > p {
+  max-inline-size: var(--measure);
 }

@@ -666,6 +666,16 @@ async function main() {
       ['الأسئلة', cueKeys],
       ['تبليغ عن خطأ', reportKeys],
       ['التذييل في المشهد', footerKeys],
+      // لوحة مفاتيح الآيباد: الأسهم والمسافة وTab وEsc على 820×1180 (الورقة لوحة جانبية هنا)
+      [
+        'الآيباد 820×1180',
+        async (p: Page, b: string) => {
+          await p.setViewport({ width: 820, height: 1180 })
+          await sceneKeys(p, b)
+          await sheetKeys(p, b)
+          await p.setViewport({ width: 360, height: 740 })
+        },
+      ],
     ] as const) {
       log.push(`\n— ${name}`)
       try {

@@ -26,7 +26,7 @@ export function DrillsPage() {
   }, [current.id])
 
   return (
-    <PrompterLayout title="تدريب الأكواد">
+    <PrompterLayout title="تدريب الأكواد" wide>
       <nav className="scene-pick" aria-label="المشاهد" ref={nav}>
         {scenes.map((s) => {
           const list = drillsOf(s.id)

@@ -27,7 +27,7 @@
   flex: none;
   white-space: nowrap;
 }
-@media (min-width: 720px) {
+@media (min-width: 1025px) {
   .scene-pick {
     flex-wrap: wrap;
     margin-inline: 0;
@@ -364,7 +364,7 @@
 .live-pane.is-on {
   display: block;
 }
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .live-tabs {
     display: none;
   }

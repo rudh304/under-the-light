@@ -734,3 +734,8 @@ bdi {
   letter-spacing: 0.1em;
   font-size: 0.85rem;
 }
+
+/* «تدريب الأكواد»: أعرض من بقية الصفحات، فالكود والعرض جنبًا إلى جنب على الآيباد */
+.prompter.is-wide {
+  max-width: 960px;
+}
