@@ -49,7 +49,14 @@ const sheetOpen = (page: Page) => page.evaluate(() => !!document.querySelector('
 const active = (page: Page) =>
   page.evaluate(() => {
     const a = document.activeElement as HTMLElement | null
-    return { c: a?.dataset.c ?? '', text: (a?.textContent ?? '').trim().slice(0, 40), label: a?.getAttribute('aria-label') ?? '', tag: a?.tagName ?? '', inSheet: !!a?.closest('dialog.sheet') }
+    return {
+      c: a?.dataset.c ?? '',
+      text: (a?.textContent ?? '').trim().slice(0, 40),
+      label: a?.getAttribute('aria-label') ?? '',
+      tag: a?.tagName ?? '',
+      inSheet: !!a?.closest('dialog.sheet'),
+      inReport: !!a?.closest('dialog.report-sheet'),
+    }
   })
 const press = async (page: Page, key: Parameters<Page['keyboard']['press']>[0], n = 1) => {
   for (let i = 0; i < n; i++) {
@@ -426,12 +433,224 @@ async function cueKeys(page: Page, base: string) {
   }
 }
 
+// ---------- «تبليغ عن خطأ» ----------
+const X_URL = (JSON.parse(readFileSync(join(root, 'src', 'data', 'footer.json'), 'utf8')) as { x: string }).x
+const reportOpen = (page: Page) => page.evaluate(() => !!document.querySelector('dialog.report-sheet[open]'))
+const note = (page: Page) => page.$eval('[data-c="report-note"]', (e) => e.textContent ?? '').catch(() => '')
+const COPIED = 'نُسخ النص، ويُلصق في رسالة خاصة'
+const FAILED = 'تعذّر النسخ. النص محدد، انسخيه يدويًا ثم الصقيه في رسالة خاصة.'
+
+async function reportKeys(page: Page, base: string) {
+  const store = { rehearsals: passed(['s01', 's02', 's03', 's04', 's05']) }
+  await page.goto(`${base}/`, { waitUntil: 'networkidle0' })
+  await setStore(page, store)
+  await page.goto(`${base}/scene/s06`, { waitUntil: 'networkidle0' })
+  await wait(200)
+  await raise(page)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  for (let i = 0; i < 60 && !(await page.$('.scene-end')); i++) await press(page, 'ArrowLeft')
+  await answerBug(page, 'b01', 5)
+  const rb = '#drill-b01 [data-c="feedback"] [data-c="report-btn"]'
+  await page.$eval(rb, (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await wait(150)
+  const y0 = await page.evaluate(() => scrollY)
+  const i0 = await idx(page)
+  const c0 = await count(page)
+  const expected = await page.$eval(rb, (e) => e.getAttribute('data-text'))
+
+  // الفتح والإغلاق
+  await openSheetFrom(page, rb)
+  await page.waitForSelector('dialog.report-sheet[open]', { timeout: 2000 }).catch(() => {})
+  check(await reportOpen(page), 'تبليغ: Enter على الزر يفتح الورقة')
+  check((await idx(page)) === i0 + 1, 'تبليغ: الفتح يضيف خطوة واحدة', [i0, await idx(page)])
+  check((await active(page)).inReport, 'تبليغ: التركيز داخل الورقة', await active(page))
+  check((await page.$eval('[data-c="report-text"]', (e) => (e as HTMLTextAreaElement).value)) === expected, 'تبليغ: النص الجاهز في الحقل')
+  check(!/[`]|\*\*/.test(expected ?? '') && (expected ?? '').startsWith('تحت الضوء · المشهد ٦ · القسم '), 'تبليغ: نص تمرين b01 بلا وسوم', expected)
+  const link = await page.$eval('[data-c="report-go"]', (a) => ({ href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') }))
+  check(link.href === X_URL && link.target === '_blank' && /noopener/.test(link.rel ?? '') && /noreferrer/.test(link.rel ?? ''), 'تبليغ: رابط X من بيانات التذييل، نافذة جديدة noopener noreferrer', link)
+  await press(page, 'ArrowRight')
+  await press(page, 'Space')
+  check((await count(page)) === c0 && (await reportOpen(page)), 'تبليغ: الأسهم والمسافة لا تحرّك اللقطات والورقة مفتوحة', await count(page))
+  await press(page, 'Escape')
+  await wait(250)
+  check(!(await reportOpen(page)) && (await idx(page)) === i0, 'تبليغ: Esc يغلقها ويعود موضع السجل', await idx(page))
+  check((await active(page)).c === 'report-btn', 'تبليغ: التركيز يعود إلى الزر', await active(page))
+  check((await page.evaluate(() => scrollY)) === y0, 'تبليغ: موضع الصفحة كما كان', [y0, await page.evaluate(() => scrollY)])
+  await openSheetFrom(page, rb)
+  await press(page, 'Escape', 3)
+  await wait(300)
+  check(!(await reportOpen(page)) && (await idx(page)) === i0 && page.url().includes('/scene/s06'), 'تبليغ: Esc ثلاث مرات رجوع واحد فقط', await idx(page))
+
+  // الورقتان معًا: «ارجعي للقطة» ثم «تبليغ عن خطأ» داخلها
+  await openSheetFrom(page, '#drill-b01 [data-c="back-link"]')
+  await openSheetFrom(page, 'dialog.sheet [data-c="report-btn"]')
+  await page.waitForSelector('dialog.report-sheet[open]', { timeout: 2000 }).catch(() => {})
+  check((await sheetOpen(page)) && (await reportOpen(page)) && (await idx(page)) === i0 + 2, 'الورقتان: مفتوحتان بخطوتين', await idx(page))
+  check(/· القسم 2\.0\.3: /.test(await page.$eval('[data-c="report-text"]', (e) => (e as HTMLTextAreaElement).value)), 'الورقتان: نص القسم في ورقة «ارجعي للقطة»')
+  await press(page, 'Escape')
+  await wait(250)
+  check(!(await reportOpen(page)) && (await sheetOpen(page)) && (await idx(page)) === i0 + 1, 'الورقتان: Esc يغلق العليا وحدها', await idx(page))
+  check((await active(page)).c === 'report-btn' && (await active(page)).inSheet, 'الورقتان: التركيز يعود إلى زر التبليغ في ورقة القسم', await active(page))
+  await openSheetFrom(page, 'dialog.sheet [data-c="report-btn"]')
+  await page.evaluate(() => history.back())
+  await wait(300)
+  check(!(await reportOpen(page)) && (await sheetOpen(page)) && (await idx(page)) === i0 + 1, 'الورقتان: زر الرجوع يغلق العليا وحدها', await idx(page))
+  await page.evaluate(() => history.forward())
+  await wait(300)
+  const again = await page.$eval('[data-c="report-text"]', (e) => (e as HTMLTextAreaElement).value).catch(() => '')
+  check((await reportOpen(page)) && (await sheetOpen(page)) && /· القسم 2\.0\.3: /.test(again), '«للأمام» يعيد ورقة التبليغ بنصها فوق ورقة القسم')
+  await press(page, 'Escape')
+  await wait(250)
+  await press(page, 'Escape')
+  await wait(250)
+  check(!(await reportOpen(page)) && !(await sheetOpen(page)) && (await idx(page)) === i0, 'الورقتان: Esc مرتين يغلقهما بالترتيب', await idx(page))
+  check((await page.evaluate(() => scrollY)) === y0 && !!(await page.$('#drill-b01 [data-c="feedback"]')), 'الورقتان: موضع الصفحة كما كان والإجابة باقية', [y0, await page.evaluate(() => scrollY)])
+
+  // النسخ: لا يُفتح X الحقيقي (x.com موجّه إلى الجهاز نفسه)، ويُتحقق من رابط النافذة الجديدة فقط ثم تُغلق
+  await page.browserContext().overridePermissions(base, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write'])
+  const cases: [string, string, (p: Page) => Promise<void>][] = [
+    ['نجاح execCommand', COPIED, async () => {}],
+    [
+      'فشل execCommand مع نجاح writeText',
+      COPIED,
+      (p) =>
+        p.evaluate(() => {
+          document.execCommand = () => false
+        }),
+    ],
+    [
+      'فشل الاثنين',
+      FAILED,
+      (p) =>
+        p.evaluate(() => {
+          document.execCommand = () => false
+          navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'))
+        }),
+    ],
+  ]
+  for (const [name, want, stub] of cases) {
+    await page.reload({ waitUntil: 'networkidle0' })
+    await wait(200)
+    await raise(page) // «أكملي» إلى آخر لقطة
+    await answerBug(page, 'b01', 5)
+    await page.evaluate(() => navigator.clipboard.writeText('—').catch(() => {}))
+    await stub(page)
+    // سجل المحاولات وترتيبها، ومع كل محاولة: هل الصفحة في التركيز
+    await page.evaluate(() => {
+      const w = window as unknown as { __log: string[] }
+      w.__log = []
+      const ex = document.execCommand.bind(document)
+      document.execCommand = (c: string) => {
+        const r = ex(c)
+        w.__log.push(`exec:${r}:${document.hasFocus()}`)
+        return r
+      }
+      const wt = navigator.clipboard.writeText.bind(navigator.clipboard)
+      navigator.clipboard.writeText = (t: string) => {
+        w.__log.push(`write:${document.hasFocus()}`)
+        return wt(t)
+      }
+    })
+    await openSheetFrom(page, rb)
+    await page.waitForSelector('[data-c="report-go"]', { timeout: 2000 })
+    const text = await page.$eval('[data-c="report-text"]', (e) => (e as HTMLTextAreaElement).value)
+    const popup = new Promise<string>((resolve) =>
+      page.browser().once('targetcreated', async (t) => {
+        resolve(t.url())
+        ;(await t.page())?.close().catch(() => {})
+      }),
+    )
+    await page.click('[data-c="report-go"]')
+    const url = await Promise.race([popup, wait(3000).then(() => '')])
+    await page.bringToFront()
+    await wait(400)
+    const log = await page.evaluate(() => (window as unknown as { __log: string[] }).__log)
+    const shown = await note(page)
+    check(url === X_URL, `نسخ (${name}): نافذة جديدة إلى حساب X`, url)
+    check(shown === want, `نسخ (${name}): ${want === COPIED ? 'رسالة النجاح' : 'رسالة الفشل ولا رسالة نجاح'}`, shown)
+    check(log.every((l) => l.endsWith(':true')), `نسخ (${name}): كل محاولة والصفحة في التركيز`, log)
+    if (name === 'نجاح execCommand') check(log.join() === 'exec:true:true', `نسخ (${name}): execCommand وحده`, log)
+    else check(log[0]?.startsWith('exec:false') && log[1]?.startsWith('write'), `نسخ (${name}): execCommand أولًا ثم writeText`, log)
+    if (want === COPIED) {
+      const clip = await page.evaluate(() => navigator.clipboard.readText().catch((e) => `!${e}`))
+      check(clip === text, `نسخ (${name}): الحافظة فيها النص بالضبط`, clip)
+    } else {
+      const sel = await page.$eval('[data-c="report-text"]', (e) => {
+        const t = e as HTMLTextAreaElement
+        return t.selectionStart === 0 && t.selectionEnd === t.value.length && document.activeElement === t
+      })
+      check(sel, `نسخ (${name}): النص كله محدد وعليه التركيز`)
+    }
+    await press(page, 'Escape')
+    await wait(200)
+  }
+
+  // النص الجاهز كما يُنسخ: سؤال فيه كود (s18-09) وتمرين (l21)
+  await setStore(page, { mistakes: { 's18-09': 0 } })
+  await page.goto(`${base}/prompter/mistakes`, { waitUntil: 'networkidle0' })
+  await page.$eval('main .btn-main', (e) => (e as HTMLElement).click())
+  await page.waitForSelector('[data-c="option"]')
+  await page.$eval('[data-c="option"]', (e) => (e as HTMLElement).click())
+  await openSheetFrom(page, '[data-c="feedback"] [data-c="report-btn"]')
+  const q = await page.$eval('[data-c="report-text"]', (e) => (e as HTMLTextAreaElement).value).catch(() => '')
+  check(q === 'تحت الضوء · المشهد ١٨ · القسم 4.4.4 · سؤال s18-09: بافتراض x=6 و y=3، ناتج !(x==y):', 'النص الجاهز: سؤال s18-09', q)
+  await press(page, 'Escape')
+  await page.goto(`${base}/prompter/code?scene=s21`, { waitUntil: 'networkidle0' })
+  await openSheetFrom(page, '#drill-l21 [data-c="report-btn"]')
+  const l = await page.$eval('[data-c="report-text"]', (e) => (e as HTMLTextAreaElement).value).catch(() => '')
+  check(l === 'تحت الضوء · المشهد ٢١ · القسم 4.7.2 · تمرين l21: اعملي نفس الطباعة (0 إلى 5) لكن بحلقة while.', 'النص الجاهز: تمرين l21', l)
+  check(new URL(page.url()).search === '?scene=s21', 'تبليغ: ?scene= باقٍ والورقة مفتوحة', page.url())
+  await press(page, 'Escape')
+
+  // حقل النص 16px على اللمس
+  const cdp = await page.createCDPSession()
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  await cdp.send('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' })
+  await page.reload({ waitUntil: 'networkidle0' })
+  await openSheetFrom(page, '#drill-l21 [data-c="report-btn"]')
+  const touch = await page.evaluate(() => ({
+    coarse: matchMedia('(pointer: coarse)').matches,
+    size: getComputedStyle(document.querySelector('[data-c="report-text"]')!).fontSize,
+  }))
+  check(touch.coarse && touch.size === '16px', 'تبليغ: حقل النص 16px على اللمس', touch)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await cdp.send('Emulation.setEmitTouchEventsForMouse', { enabled: false })
+  await cdp.detach()
+  await press(page, 'Escape')
+}
+
+// زر التذييل في المشهد لا يغطيه شريط اللقطات عند آخر الصفحة (والشريط أطول بصف الأجزاء في s05)
+async function footerKeys(page: Page, base: string) {
+  for (const [w, h] of [
+    [360, 740],
+    [844, 390],
+  ] as const) {
+    await page.setViewport({ width: w, height: h })
+    for (const sid of ['s01', 's05']) {
+      await setStore(page, { rehearsals: passed(['s01', 's02', 's03', 's04']) })
+      await page.goto(`${base}/scene/${sid}`, { waitUntil: 'networkidle0' })
+      await raise(page)
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+      await wait(250)
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('.sf-report')!.getBoundingClientRect()
+        const bar = document.querySelector('.shot-bar')!.getBoundingClientRect()
+        const hit = document.elementFromPoint(btn.left + btn.width / 2, btn.top + btn.height / 2)
+        return { btnBottom: Math.round(btn.bottom), barTop: Math.round(bar.top), onTop: !!hit?.closest('.sf-report') }
+      })
+      check(r.btnBottom <= r.barTop && r.onTop, `${w}×${h} ${sid}: زر التذييل فوق شريط اللقطات`, r)
+    }
+  }
+  await page.setViewport({ width: 360, height: 740 })
+}
+
 async function main() {
   const exe = CANDIDATES.find((p) => existsSync(p))
   if (!exe) throw new Error('لا يوجد Chrome أو Edge. ضعي مسار المتصفح في BROWSER.')
   const server = await preview({ root, preview: { port: 4339, strictPort: false }, logLevel: 'silent' })
   const base = server.resolvedUrls!.local[0].replace(/\/$/, '')
-  const browser = await puppeteer.launch({ executablePath: exe, headless: true })
+  // x.com موجّه إلى الجهاز نفسه: لا يُفتح موقع X الحقيقي في الاختبار
+  const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ['--host-resolver-rules=MAP x.com 127.0.0.1, MAP *.x.com 127.0.0.1'] })
   try {
     const page = await browser.newPage()
     await page.setViewport({ width: 360, height: 740 })
@@ -445,6 +664,8 @@ async function main() {
       ['الورقة', sheetKeys],
       ['التمارين', drillKeys],
       ['الأسئلة', cueKeys],
+      ['تبليغ عن خطأ', reportKeys],
+      ['التذييل في المشهد', footerKeys],
     ] as const) {
       log.push(`\n— ${name}`)
       try {

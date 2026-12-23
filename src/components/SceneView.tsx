@@ -3,6 +3,8 @@ import { mapsOf } from '../maps/data'
 import { MapView } from '../maps/MapView'
 import { Blocks } from './Blocks'
 import { SectionView } from './SectionView'
+import { reportText } from './report'
+import { ReportButton } from './SectionSheet'
 
 export const arNum = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 
@@ -55,7 +57,7 @@ export function SceneView({ scene }: { scene: Scene }) {
         <p className="scene-place">{scene.place}</p>
       </header>
       {scene.sections.map((sec) => (
-        <SectionView key={sec.id} sec={sec} />
+        <SectionView key={sec.id} sec={sec} report={<ReportButton text={reportText.section(scene, sec)} />} />
       ))}
       {mapsOf(scene.id).map((m) => (
         <MapView key={m.id} map={m} />

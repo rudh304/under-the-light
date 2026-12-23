@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Inline } from '../components/Inline'
 import { Feedback, hasArabic } from '../prompter/Cue'
+import { reportText } from '../components/report'
 import { shuffle } from '../prompter/engine'
 import { markDone } from './store'
 import type { Bug } from './types'
@@ -155,6 +156,7 @@ export function BugDrill({ d, onDone, onNext, nextLabel }: Props) {
           }
           why={d.why}
           href={d.href}
+          report={reportText.item('تمرين', d.id, d.task, d.href)}
           onNext={onNext ?? (correct ? undefined : retry)}
           nextLabel={onNext ? nextLabel : 'حاولي مرة أخرى'}
         />

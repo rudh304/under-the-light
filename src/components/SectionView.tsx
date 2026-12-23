@@ -1,6 +1,6 @@
 // قسم واحد بعنوانه وكل كتله: في الكتيّب بمعرّفاته الثابتة (روابط #القسم والفهرس)،
 // وفي ورقة «ارجعي للقطة» بلا أي id ثابت، فلا يتكرر معرّف بين الورقة والصفحة تحتها.
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { Section } from '../content/types'
 import { Blocks } from './Blocks'
 import { ContentIcon, ICON_SECTION } from './ContentIcon'
@@ -20,7 +20,7 @@ export function SectionTitle({ sec }: { sec: Section }) {
   )
 }
 
-export function SectionView({ sec, withIds = true, Heading = 'h4' }: { sec: Section; withIds?: boolean; Heading?: 'h2' | 'h4' }) {
+export function SectionView({ sec, withIds = true, Heading = 'h4', report }: { sec: Section; withIds?: boolean; Heading?: 'h2' | 'h4'; report?: ReactNode }) {
   const uid = useId()
   const titleId = withIds ? `${sec.id}-t` : `${uid}-t`
   return (
@@ -29,6 +29,7 @@ export function SectionView({ sec, withIds = true, Heading = 'h4' }: { sec: Sect
         <SectionTitle sec={sec} />
       </Heading>
       <Blocks blocks={sec.blocks} />
+      {report}
     </section>
   )
 }

@@ -42,8 +42,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/prompter/code" element={<DrillsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      </SheetProvider>
       <SiteFooter />
+      </SheetProvider>
     </BrowserRouter>
   </StrictMode>,
 )

@@ -1,6 +1,9 @@
 // تذييل الموقع (DESIGN.md «التذييل»، بنمط bi-order): هادئ في آخر كل صفحة، بلا صندوق.
 import raw from '../data/footer.json'
 import type { Footer } from '../content/footer'
+import { usePageName } from './PageMeta'
+import { reportText } from './report'
+import { ReportButton } from './SectionSheet'
 
 const f = raw as Footer
 
@@ -33,6 +36,7 @@ function LinkedInIcon() {
 }
 
 export function SiteFooter() {
+  const page = usePageName()
   return (
     <footer className="site-foot">
       <p className="sf-verse">
@@ -52,6 +56,7 @@ export function SiteFooter() {
           <LinkedInIcon />
         </a>
       </p>
+      <ReportButton text={reportText.page(page)} className="sf-report" />
     </footer>
   )
 }

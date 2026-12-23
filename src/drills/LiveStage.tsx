@@ -3,7 +3,8 @@
 // في الإطارين حارس للحلقات (guard.ts): الحلقة التي لا تتوقف تُوقف، ويرسل الإطار loop فتظهر رسالة.
 import { useEffect, useId, useRef, useState } from 'react'
 import { Inline } from '../components/Inline'
-import { BackLink } from '../components/SectionSheet'
+import { BackLink, ReportButton } from '../components/SectionSheet'
+import { reportText } from '../components/report'
 import { plainText } from '../content/inline'
 import { T } from '../prompter/Cue'
 import { checkerDoc, describe, SANDBOX } from './checks'
@@ -146,6 +147,7 @@ export function LiveStage({ d }: { d: Live }) {
           ابدئي من جديد
         </button>
         <BackLink href={d.href} />
+        <ReportButton text={reportText.item('تمرين', d.id, d.task, d.href)} />
       </div>
       {hint && (
         <p className="live-hint">

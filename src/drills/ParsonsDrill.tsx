@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Inline } from '../components/Inline'
 import { Feedback } from '../prompter/Cue'
+import { reportText } from '../components/report'
 import { shuffle } from '../prompter/engine'
 import { orderOk, slotOk } from './order'
 import { markDone } from './store'
@@ -192,6 +193,7 @@ export function ParsonsDrill({ d, onDone, onNext, nextLabel }: { d: Parsons; onD
           }
           why={d.why}
           href={d.href}
+          report={reportText.item('تمرين', d.id, d.task, d.href)}
           onNext={onNext ?? (correct ? undefined : reset)}
           nextLabel={onNext ? nextLabel : 'حاولي مرة أخرى'}
         />

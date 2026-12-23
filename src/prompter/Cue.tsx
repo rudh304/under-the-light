@@ -2,7 +2,8 @@
 // كل تفاعل بالنقر أو لوحة المفاتيح، بلا سحب.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Inline } from '../components/Inline'
-import { BackLink } from '../components/SectionSheet'
+import { BackLink, ReportButton } from '../components/SectionSheet'
+import { reportText } from '../components/report'
 import { plainText } from '../content/inline'
 import { displayOrder, isCorrect, type Answer } from './engine'
 import type { Match, Mcq, Order, Question, Tf, WhoseGroup, WhoseLine } from './types'
@@ -24,6 +25,7 @@ export function Feedback({
   why,
   wrong,
   href,
+  report,
   onNext,
   nextLabel = 'التالي',
 }: {
@@ -32,6 +34,8 @@ export function Feedback({
   why?: string
   wrong?: string
   href: string
+  // نص «تبليغ عن خطأ» (لا زر بلا نص، مثل نتائج المعامل)
+  report?: string
   onNext?: () => void
   nextLabel?: string
 }) {
@@ -53,6 +57,7 @@ export function Feedback({
       )}
       <div className="fb-actions">
         <BackLink href={href} />
+        {report && <ReportButton text={report} />}
         {onNext && (
           <button type="button" className="btn btn-main" onClick={onNext}>
             {nextLabel}
@@ -69,7 +74,7 @@ interface CueProps {
   nextLabel?: string
 }
 
-export function QuestionCue({ q, onDone, onNext, nextLabel, order: fixedOrder }: { q: Question; order?: number[] } & CueProps) {
+export function QuestionCue({ q, onDone, onNext, nextLabel, order: fixedOrder, noReport = false }: { q: Question; order?: number[]; noReport?: boolean } & CueProps) {
   const [order] = useState(() => fixedOrder ?? displayOrder(q))
   const [answer, setAnswer] = useState<Answer | null>(null)
   const done = answer !== null
@@ -134,7 +139,18 @@ export function QuestionCue({ q, onDone, onNext, nextLabel, order: fixedOrder }:
         <T text={q.q} />
       </p>
       {body}
-      {done && <Feedback correct={correct} answer={shown} why={q.why} wrong={q.wrong} href={q.href} onNext={onNext} nextLabel={nextLabel} />}
+      {done && (
+        <Feedback
+          correct={correct}
+          answer={shown}
+          why={q.why}
+          wrong={q.wrong}
+          href={q.href}
+          report={noReport ? undefined : reportText.item('سؤال', q.id, q.q, q.href)}
+          onNext={onNext}
+          nextLabel={nextLabel}
+        />
+      )}
     </section>
   )
 }
@@ -366,6 +382,7 @@ export function WhoseCue({ line, group, onDone, onNext, nextLabel }: { line: Who
             )
           }
           href={line.href}
+          report={reportText.item('سؤال', line.id, line.text, line.href)}
           onNext={onNext}
           nextLabel={nextLabel}
         />

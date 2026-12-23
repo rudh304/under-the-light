@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CodeBlock } from '../components/Blocks'
 import { Inline } from '../components/Inline'
+import { reportText } from '../components/report'
+import { ReportButton } from '../components/SectionSheet'
 import { booklet } from '../content/data'
 import { plainText } from '../content/inline'
 import type { Block, Section } from '../content/types'
@@ -18,6 +20,7 @@ const secHref = (scene: string, num: string) => `/booklet#${section(scene, num).
 const noop = () => {}
 
 function Lab({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const scene = LABS.find((l) => l.id === id)?.scene ?? ''
   return (
     <section className="lab" data-c="lab" data-lab={id} aria-labelledby={`lab-${id}`}>
       <p className="lab-kicker">معمل</p>
@@ -25,6 +28,7 @@ function Lab({ id, title, children }: { id: string; title: string; children: Rea
         {title}
       </h2>
       {children}
+      <ReportButton text={reportText.place(scene, title)} />
     </section>
   )
 }
@@ -106,6 +110,7 @@ export function SeasonsLab() {
           key={`${round}-${step}`}
           q={steps[step]}
           onDone={noop}
+          noReport
           onNext={() => setStep(step + 1)}
           nextLabel={step < steps.length - 1 ? 'التالي' : 'أنهي'}
         />
@@ -159,7 +164,7 @@ export function DirectorLab() {
       <p className="lab-hint">
         الموقف {k % order.length + 1} من {order.length}: أي نوع تختارين؟
       </p>
-      <QuestionCue key={k} q={q} order={[0, 1, 2, 3]} onDone={noop} onNext={() => setK(k + 1)} nextLabel="موقف آخر" />
+      <QuestionCue key={k} q={q} order={[0, 1, 2, 3]} onDone={noop} noReport onNext={() => setK(k + 1)} nextLabel="موقف آخر" />
     </Lab>
   )
 }

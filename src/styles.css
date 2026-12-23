@@ -720,9 +720,10 @@ ol.list > li::marker {
   color: var(--dim);
   border-top: 1px solid var(--line);
 }
-/* في المشهد: لا يغطيه صف المقاعد الثابت */
+/* في المشهد: لا يغطيه شريط اللقطات الثابت. ارتفاعه الفعلي (بصف الأجزاء في المشهدين 4 و5، وعلى كل مقاس)
+   يقيسه المشهد في --shot-bar-h */
 body:has(.shot-bar) .site-foot {
-  padding-bottom: 170px;
+  padding-bottom: calc(24px + var(--shot-bar-h, 170px));
 }
 .site-foot p {
   margin: 0;
@@ -908,5 +909,116 @@ td > .ci {
 @keyframes sheet-side {
   from {
     transform: translateX(-100%);
+  }
+}
+
+/* ---------- «تبليغ عن خطأ» ---------- */
+/* زر نصي خافت تحته خط منقّط، وبالنحاس عند المرور والتركيز */
+.report-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.88rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+.report-btn:hover,
+.report-btn:focus-visible {
+  color: var(--brass);
+}
+.sec > .report-btn,
+.map > .report-btn,
+.lab > .report-btn,
+.sheet-content > .report-btn,
+.scene-report {
+  display: flex;
+  margin-inline-start: auto;
+}
+.sf-report {
+  margin-top: 0.5rem;
+}
+/* الورقة من أسفل الشاشة، وفي الوسط بعرض 560px على الأكثر في الشاشات الواسعة */
+.report-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--stage);
+  color: var(--text);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+}
+.report-sheet::backdrop {
+  background: rgba(5, 3, 4, 0.75);
+}
+.report-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.5rem var(--gutter) calc(1rem + env(safe-area-inset-bottom));
+  padding-inline: calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--gutter) + env(safe-area-inset-left));
+}
+.report-h {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: 1.15rem;
+  color: var(--spot);
+  text-align: center;
+}
+.report-text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  resize: none;
+  background: var(--hall);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+/* على اللمس 16px، فلا يكبّر الآيفون الصفحة عند لمس الحقل */
+@media (pointer: coarse) {
+  .report-text {
+    font-size: 16px;
+  }
+}
+.report-note {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--ok);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.report-note:empty {
+  min-height: 0;
+}
+.report-note.is-err {
+  color: var(--err);
+}
+.report-go {
+  justify-content: center;
+  text-decoration: none;
+}
+.report-close {
+  justify-self: center;
+  min-width: 8rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .report-sheet[open] {
+    animation: sheet-up 0.25s ease-out;
   }
 }

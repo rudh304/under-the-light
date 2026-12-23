@@ -2,7 +2,8 @@
 // المنسيّ يعود بعد 3 أسطر، ويُحفظ ليأتي أولًا في الجلسة التالية.
 import { useEffect, useRef, useState } from 'react'
 import { arNum } from '../../components/SceneView'
-import { BackLink } from '../../components/SectionSheet'
+import { BackLink, ReportButton } from '../../components/SectionSheet'
+import { reportText } from '../../components/report'
 import { T } from '../../prompter/Cue'
 import { prompter, unitOf } from '../../prompter/data'
 import { forgotten, markCloze } from '../../prompter/store'
@@ -99,6 +100,7 @@ export function ClozePage() {
                 نسيتها
               </button>
               <BackLink href={c.href} />
+              <ReportButton text={reportText.item('سؤال', c.id, c.start, c.href)} />
             </div>
           )}
         </div>

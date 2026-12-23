@@ -8,7 +8,8 @@ import { SheetBody } from '../src/components/SectionSheet'
 import type { Booklet } from '../src/content/types'
 import { SceneDrills } from '../src/drills/SceneDrills'
 import type { Drills } from '../src/drills/types'
-import { SceneLabs } from '../src/labs/Labs'
+import { LABS, SceneLabs } from '../src/labs/Labs'
+import { reportText } from '../src/components/report'
 import { MAPS } from '../src/maps/data'
 import { MapSvg } from '../src/maps/MapView'
 import { ClozeCard } from '../src/pages/prompter/ClozePage'
@@ -68,9 +69,35 @@ export function checkShown(booklet: Booklet, prompter: Prompter, drills: Drills,
   for (const c of prompter.cloze) page(`أكملي السطر ${c.id}`, <ClozeCard c={c} revealed onReveal={noop} />)
   for (const g of prompter.whose) for (const line of g.lines) page(`لمن ${line.id}`, <WhoseCue line={line} group={g} onDone={noop} />)
 
+  // «تبليغ عن خطأ»: النص الجاهز لكل مكان، كما يُنسخ: بلا ` ولا ** ولا رقم صفحة، وفيه المعرّف أو الاسم
+  const PAGE = /(?:^|[^\p{L}])ص\s?\d+/u
+  const reports: [string, string, string][] = [] // [المكان، النص، ما يجب أن يحويه]
+  for (const q of prompter.questions) reports.push([`سؤال ${q.id}`, reportText.item('سؤال', q.id, q.q, q.href), `سؤال ${q.id}: `])
+  for (const c of prompter.cloze) reports.push([`أكملي السطر ${c.id}`, reportText.item('سؤال', c.id, c.start, c.href), `سؤال ${c.id}: `])
+  for (const g of prompter.whose) for (const l of g.lines) reports.push([`لمن ${l.id}`, reportText.item('سؤال', l.id, l.text, l.href), `سؤال ${l.id}: `])
+  for (const d of [...drills.bugs, ...drills.parsons, ...drills.live]) reports.push([`تمرين ${d.id}`, reportText.item('تمرين', d.id, d.task, d.href), `تمرين ${d.id}: `])
+  for (const u of booklet.units)
+    for (const s of u.scenes) {
+      reports.push([`المشهد ${s.id}`, reportText.scene(s), `: ${s.title}`])
+      for (const sec of s.sections) reports.push([`القسم ${sec.num}`, reportText.section(s, sec), ` · القسم ${sec.num}: `])
+    }
+  for (const m of MAPS) reports.push([`خريطة ${m.id}`, reportText.place(m.scene, m.title), ` · ${m.title}`])
+  for (const l of LABS) reports.push([`معمل ${l.id}`, reportText.place(l.scene, l.title), ` · ${l.title}`])
+  for (const [where, text, must] of reports) {
+    if (!text.startsWith('تحت الضوء · المشهد ')) err(`تبليغ ${where}: لا يبدأ بـ«تحت الضوء · المشهد»: ${text}`)
+    if (!text.includes(must)) err(`تبليغ ${where}: لا يحوي «${must}»: ${text}`)
+    if (/[`]|\*\*/.test(text) || PAGE.test(text)) err(`تبليغ ${where}: فيه وسم عرض أو رقم صفحة: ${text}`)
+  }
+  // زر في آخر كل قسم من الكتيّب وأسفل كل خريطة فيه
+  const book = render(<BookletView booklet={booklet} />)
+  const sections = booklet.units.reduce((a, u) => a + u.scenes.reduce((b, s) => b + s.sections.length, 0), 0)
+  const buttons = (book.match(/data-c="report-btn"/g) ?? []).length
+  // وفي الكتيّب الخرائط أيضًا، ولكل خريطة زرها
+  if (buttons !== sections + MAPS.length) err(`تبليغ: ${buttons} زرًا في الكتيّب، والمتوقع ${sections} قسمًا و${MAPS.length} خريطة`)
+
   // ما يظهر بعد الإجابة فقط (why وwrong والتلميح والحل…): من البيانات نفسها
   for (const q of [...prompter.questions, ...prompter.cloze]) for (const s of strings(q)) scan(`سؤال ${q.id}`, s)
   for (const g of prompter.whose) for (const s of strings(g)) scan(`لمن ${g.id}`, s)
   for (const d of [...drills.bugs, ...drills.parsons, ...drills.live]) for (const s of strings(d)) scan(`تمرين ${d.id}`, s)
-  return n
+  return { pages: n, reports: reports.length + buttons }
 }

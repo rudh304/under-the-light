@@ -2,6 +2,8 @@
 import { useId, useState, type KeyboardEvent } from 'react'
 import { FONT, LH, PAD, type Cell, type Layout } from './layout'
 import type { MapDef } from './data'
+import { reportText } from '../components/report'
+import { ReportButton } from '../components/SectionSheet'
 
 function CellView({ c, hidden, onReveal }: { c: Cell; hidden: boolean; onReveal: () => void }) {
   const interactive = hidden
@@ -117,6 +119,7 @@ export function MapView({ map }: { map: MapDef }) {
         </div>
       )}
       <MapSvg layout={layout} title={map.title} dark={dark} revealed={revealed} onReveal={(id) => setRevealed((r) => new Set(r).add(id))} />
+      <ReportButton text={reportText.place(map.scene, map.title)} />
     </figure>
   )
 }

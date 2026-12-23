@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { usePageTitle } from '../components/PageMeta'
+import { reportText } from '../components/report'
+import { ReportButton } from '../components/SectionSheet'
 import { arNum, hasIntro } from '../components/SceneView'
 import { Topbar } from '../components/Topbar'
 import { drills, drillsOf } from '../drills/data'
@@ -186,6 +188,23 @@ function Theater({ id }: { id: string }) {
 
   // اللقطة الحالية تُحضر إلى مجال النظر. وعند تغيّر الجزء ينتقل التركيز إلى أول عنوان فيه،
   // وتعود الصفحة إلى أعلى الخشبة إن كانت اللقطة أول الجزء
+  // ارتفاع شريط اللقطات الفعلي في --shot-bar-h، فلا يغطي التذييل وزره في آخر الصفحة (والشريط أطول بصف الأجزاء)
+  const barRef = useRef<HTMLElement>(null)
+  const showBar = phase === 'stage' && !spec
+  useEffect(() => {
+    const bar = barRef.current
+    if (!showBar || !bar) return
+    const root = document.documentElement.style
+    const set = () => root.setProperty('--shot-bar-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(bar)
+    return () => {
+      ro.disconnect()
+      root.removeProperty('--shot-bar-h')
+    }
+  }, [showBar])
+
   const lastPart = useRef(partIdx)
   useEffect(() => {
     if (phase !== 'stage' || spec) return
@@ -253,6 +272,7 @@ function Theater({ id }: { id: string }) {
             <SceneStage scene={scene} unit={unit} withIntro={withIntro} shots={shots} current={shown} part={part} onAdvance={next} />
             {atEnd && (
               <section className="scene-end" aria-label="بعد آخر لقطة">
+                <ReportButton text={reportText.scene(scene)} className="scene-report" />
                 {mapsOf(id).map((m) => (
                   <MapView key={m.id} map={m} />
                 ))}
@@ -275,7 +295,7 @@ function Theater({ id }: { id: string }) {
       </main>
 
       {phase === 'stage' && !spec && (
-        <nav className="shot-bar" aria-label="التنقل بين اللقطات">
+        <nav className="shot-bar" aria-label="التنقل بين اللقطات" ref={barRef}>
           {parts && (
             <div className="parts" role="group" aria-label="أجزاء المشهد" data-c="parts">
               {parts.map((_, p) => (
